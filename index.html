@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes sites — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e10; --surface:#16181b; --surface-2:#1e2024; --line:#2a2d32;
+  --text:#f1f0ec; --muted:#8e9096; --accent:#c8ff3d; --accent-ink:#10130a;
+  --danger:#ff6b5e; --ok:#58e08f; --warn:#ffc24d;
+  --radius:16px; --shadow:0 10px 30px -12px rgba(0,0,0,.6);
+  --sans:'Bricolage Grotesque',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+[data-theme="light"]{
+  --bg:#f6f4ee; --surface:#ffffff; --surface-2:#efece3; --line:#dedacd;
+  --text:#17181a; --muted:#6c6e73; --accent:#1c1d1f; --accent-ink:#f6f4ee;
+  --shadow:0 10px 30px -14px rgba(40,30,0,.25);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.45;min-height:100vh;
+  background-image:radial-gradient(900px 400px at 85% -10%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,40px)}
+
+/* En-tête */
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:28px}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:clamp(34px,7vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1;margin-top:8px}
+h1 em{font-style:normal;color:var(--accent)}
+[data-theme="light"] h1 em{text-decoration:underline;text-decoration-thickness:6px;text-underline-offset:6px}
+.stats{display:flex;gap:22px;margin-top:18px;font:400 13px var(--mono);color:var(--muted)}
+.stats b{display:block;font:800 26px var(--sans);color:var(--text);letter-spacing:-.02em}
+.sync{display:inline-flex;align-items:center;gap:6px;font:400 11px var(--mono);color:var(--muted);margin-top:14px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.sync.cloud i{background:var(--ok)}
+
+/* Barre d'outils */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 240px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:12px 14px 12px 42px;border-radius:999px;border:1px solid var(--line);background:var(--surface);outline:none}
+.search input:focus,.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:600;font-size:14px;transition:transform .12s,background .15s,border-color .15s}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{background:var(--danger);color:#1b0a08;border-color:transparent}
+.btn.icon{padding:11px;aspect-ratio:1}
+.btn.on{border-color:var(--accent);color:var(--accent)}
+[data-theme="light"] .btn.on{color:var(--text);background:var(--surface-2)}
+select.btn{appearance:none;padding-right:16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--surface);padding:3px}
+.seg button{border:0;background:none;padding:8px 10px;border-radius:999px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+.seg button.on{background:var(--surface-2);color:var(--text)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 18px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:13px;color:var(--muted);white-space:nowrap}
+.chip span{font:400 11px var(--mono);margin-left:6px;opacity:.7}
+.chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+
+/* Grille */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+  transition:transform .2s,border-color .2s,box-shadow .2s;animation:in .35s both}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:var(--shadow)}
+.card.drag{opacity:.35}.card.over{outline:2px dashed var(--accent);outline-offset:3px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.thumb{position:relative;display:grid;place-items:center;height:132px;text-decoration:none;
+  background:linear-gradient(135deg,hsl(var(--h1) 72% 48%),hsl(var(--h2) 78% 28%));overflow:hidden}
+.thumb::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px);background-size:22px 22px;mask-image:radial-gradient(circle at 70% 30%,#000,transparent 75%)}
+.thumb .mono{position:relative;font:800 44px var(--sans);letter-spacing:-.04em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.35);transition:transform .3s}
+a.thumb:hover .mono{transform:scale(1.08) rotate(-2deg)}
+.thumb .go{position:absolute;right:12px;bottom:12px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#111;display:grid;place-items:center;opacity:0;transform:translateY(6px);transition:.2s}
+a.thumb:hover .go{opacity:1;transform:none}
+.status{position:absolute;left:12px;top:12px;font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;gap:6px}
+.status i{width:6px;height:6px;border-radius:50%;background:var(--ok)}
+.status.dev i{background:var(--warn)}.status.archived i{background:#9aa0a6}
+.body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cat{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.acts{display:flex;gap:2px;margin-right:-6px}
+.ib{border:0;background:none;color:var(--muted);width:30px;height:30px;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.ib:hover{background:var(--surface-2);color:var(--text)}
+.ib.fav.on{color:var(--warn)}.ib.fav.on svg{fill:currentColor}
+.ib.del:hover{color:var(--danger)}
+.card h3{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.card h3 a{text-decoration:none}.card h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.card p{color:var(--muted);font-size:14px;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:400 11.5px var(--mono);padding:3px 8px;border-radius:6px;background:var(--surface-2);color:var(--muted);cursor:pointer;border:0}
+.tag:hover{color:var(--text)}
+.foot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;margin-top:4px;border-top:1px dashed var(--line);font:400 12px var(--mono);color:var(--muted)}
+.foot .miss{color:var(--warn);cursor:pointer;background:none;border:0;font:inherit;padding:0}
+.foot .host{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv{display:flex;gap:2px}
+
+/* Vue liste */
+.grid.list{grid-template-columns:1fr;gap:10px}
+.grid.list .card{flex-direction:row;align-items:stretch}
+.grid.list .thumb{width:110px;height:auto;flex:none}
+.grid.list .thumb .mono{font-size:30px}
+.grid.list .status{display:none}
+.grid.list .body{padding:12px 16px;gap:4px}
+.grid.list .foot{border:0;padding:0;margin:0}
+@media(max-width:560px){.grid.list .thumb{width:78px}.grid.list .tags{display:none}}
+
+.empty{text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted)}
+.empty h2{color:var(--text);font-size:22px;margin-bottom:6px}
+
+/* Modale */
+#overlay{position:fixed;inset:0;background:rgba(5,6,8,.65);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+#overlay.show{display:flex;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.modal{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);animation:pop .22s}
+@keyframes pop{from{transform:translateY(12px) scale(.98);opacity:0}}
+.modal h2{font-size:24px;letter-spacing:-.02em;margin-bottom:4px}
+.modal .sub{color:var(--muted);font-size:14px;margin-bottom:18px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input,.field textarea,.field select{padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);outline:none;width:100%}
+.field textarea{resize:vertical;min-height:84px}
+.field .err{color:var(--danger);font-size:12px;min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;margin-bottom:6px;cursor:pointer}
+.check input{accent-color:var(--accent);width:18px;height:18px}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.mono-area{font:400 12px var(--mono)!important;min-height:200px!important}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:60}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Portfolio · Sites créés</div>
+      <h1>Mes <em>sites</em></h1>
+      <div class="stats" id="stats"></div>
+      <div class="sync" id="sync"><i></i><span>Sauvegarde locale</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn icon" id="theme" aria-label="Changer de thème" title="Thème"></button>
+      <button class="btn icon" id="tools" aria-label="Importer / exporter" title="Importer / exporter">⇅</button>
+    </div>
+  </header>
+
+  <div class="bar">
+    <label class="search"><span class="sr">Rechercher</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Rechercher un site, un tag…  ( / )" autocomplete="off">
+    </label>
+    <select class="btn" id="sort" aria-label="Trier">
+      <option value="manual">Ordre manuel</option>
+      <option value="recent">Plus récents</option>
+      <option value="name">Nom A→Z</option>
+    </select>
+    <button class="btn" id="favOnly" aria-pressed="false">★ Favoris</button>
+    <div class="seg" role="group" aria-label="Affichage">
+      <button id="vGrid" aria-label="Grille"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></button>
+      <button id="vList" aria-label="Liste"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <button class="btn primary" id="add">＋ Ajouter un site</button>
+  </div>
+
+  <nav class="chips" id="chips" aria-label="Catégories"></nav>
+  <main id="grid" class="grid"></main>
+</div>
+
+<div id="overlay" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ───────── Données par défaut (issues de ton tableau « Sites web créés ») ───────── */
+const T0 = 1763900000000;
+const DEFAULTS = [
+  {id:"nexashop",name:"NexaShop",desc:"Boutique en ligne de vente de téléphones et gadgets Apple.",url:"https://nexashop-six.vercel.app",cat:"E-commerce",tags:["boutique","apple"],status:"live",fav:false,at:T0-4e6},
+  {id:"makers-agency",name:"Makers Agency",desc:"Site vitrine d'une agence de communication.",url:"https://makers-agency.com",cat:"Vitrine",tags:["agence","communication"],status:"live",fav:false,at:T0-3e6},
+  {id:"rotten-tomatoes",name:"Rotten Tomatoes",desc:"Plateforme web pour donner des avis sur un film.",url:"",cat:"Plateforme",tags:["cinéma","avis"],status:"live",fav:false,at:T0-2e6},
+  {id:"mapscrap",name:"MapScrap",desc:"Outil en ligne qui permet d'obtenir des contacts de prospects potentiels.",url:"",cat:"Outil",tags:["prospection","scraping"],status:"live",fav:false,at:T0-1e6},
+  {id:"vacationhub",name:"VacationHub",desc:"Une sorte de clone d'Airbnb (web et mobile).",url:"https://airbnb-like-nine.vercel.app",cat:"Marketplace",tags:["voyage","clone airbnb"],status:"live",fav:true,at:T0}
+];
+const STATUS = {live:"En ligne",dev:"En développement",archived:"Archivé"};
+const LS = "mes-sites:v1", LS_UI = "mes-sites:ui";
+
+/* ───────── Utilitaires ───────── */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+const hue = s => { let h = 0; for (const c of s) h = (h*31 + c.charCodeAt(0)) % 360; return h; };
+const initials = n => n.trim().split(/[\s\-_.]+/).filter(Boolean).slice(0,2).map(w => w[0]).join("").toUpperCase() || "?";
+const safeGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const safeSet = (k,v) => { try { localStorage.setItem(k,v); } catch {} };
+
+/** Normalise une saisie d'URL → "https://…" ou "" ; null si invalide. */
+function normalizeUrl(raw) {
+  raw = raw.trim(); if (!raw) return "";
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) raw = "https://" + raw;
+  raw = raw.replace(/^http:\/\//i, "https://");
+  try { const u = new URL(raw); return u.protocol === "https:" && u.hostname.includes(".") ? u.href.replace(/\/$/, "") : null; }
+  catch { return null; }
+}
+const hostOf = u => { try { return new URL(u).host; } catch { return u; } };
+
+/** Nettoie un site venant de l'extérieur (import, base partagée) : jamais de confiance. */
+function sanitize(x) {
+  if (!x || typeof x !== "object" || typeof x.name !== "string" || !x.name.trim()) return null;
+  const url = typeof x.url === "string" ? normalizeUrl(x.url) : "";
+  return {
+    id: typeof x.id === "string" && x.id ? x.id.slice(0,64) : uid(),
+    name: x.name.trim().slice(0,60),
+    desc: String(x.desc ?? "").slice(0,400),
+    url: url ?? "",
+    cat: String(x.cat || "Autre").trim().slice(0,30) || "Autre",
+    tags: Array.isArray(x.tags) ? x.tags.map(t => String(t).trim().slice(0,24)).filter(Boolean).slice(0,8) : [],
+    status: STATUS[x.status] ? x.status : "live",
+    fav: !!x.fav,
+    at: Number.isFinite(x.at) ? x.at : Date.now()
+  };
+}
+
+/* ───────── État ───────── */
+const ui = Object.assign({q:"", cat:"*", sort:"manual", view:"grid", fav:false, theme:null}, (() => { try { return JSON.parse(safeGet(LS_UI)) || {}; } catch { return {}; } })());
+ui.q = ""; ui.cat = "*"; ui.fav = false;           // filtres non persistés
+let sites = (() => {
+  try { const a = JSON.parse(safeGet(LS)); if (Array.isArray(a)) return a.map(sanitize).filter(Boolean); } catch {}
+  return DEFAULTS.map(s => ({...s}));
+})();
+
+/* ───────── Persistance : base partagée (si disponible) + copie locale ───────── */
+const Store = {
+  ref: null, lastJson: "", timer: 0,
+  setStatus(cloud) {
+    $("#sync").className = "sync" + (cloud ? " cloud" : "");
+    $("#sync span").textContent = cloud ? "Synchronisé" : "Sauvegarde locale";
+  },
+  save() {
+    const json = JSON.stringify(sites);
+    safeSet(LS, json);
+    clearTimeout(this.timer);
+    if (!this.ref) return;
+    this.timer = setTimeout(async () => {
+      this.lastJson = json;
+      try { await this.ref.set({sites, updatedAt: Date.now()}); this.setStatus(true); }
+      catch { this.setStatus(false); }
+    }, 350);
+  },
+  async connect() {
+    try {
+      if (typeof claude === "undefined") return;
+      const db = await claude.use("db");
+      if (!db) return;
+      this.ref = db.doc("portfolio/main");
+      const handle = snap => {
+        const d = snap && (typeof snap.data === "function" ? snap.data() : snap);
+        if (!d || !Array.isArray(d.sites)) return;
+        const json = JSON.stringify(d.sites);
+        if (json === this.lastJson) return;
+        this.lastJson = json;
+        sites = d.sites.map(sanitize).filter(Boolean);
+        safeSet(LS, JSON.stringify(sites));
+        render();
+      };
+      const timeout = setTimeout(() => {}, 10000);
+      this.ref.onSnapshot(s => { clearTimeout(timeout); handle(s); }, () => { this.ref = null; this.setStatus(false); });
+      this.setStatus(true);
+    } catch { this.ref = null; this.setStatus(false); }
+  }
+};
+
+function commit(msg) { Store.save(); render(); if (msg) toast(msg); }
+function saveUi() { safeSet(LS_UI, JSON.stringify({sort:ui.sort, view:ui.view, theme:ui.theme})); }
+
+/* ───────── Rendu ───────── */
+const ICON = {
+  star:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></svg>',
+  edit:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  del:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>',
+  go:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>',
+  down:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>',
+  sun:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  moon:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+};
+
+function visible() {
+  const q = ui.q.trim().toLowerCase();
+  let list = sites.filter(s =>
+    (ui.cat === "*" || s.cat === ui.cat) && (!ui.fav || s.fav) &&
+    (!q || [s.name, s.desc, s.cat, s.url, ...s.tags].join(" ").toLowerCase().includes(q)));
+  if (ui.sort === "recent") list.sort((a,b) => b.fav - a.fav || b.at - a.at);
+  else if (ui.sort === "name") list.sort((a,b) => b.fav - a.fav || a.name.localeCompare(b.name, "fr"));
+  return list;
+}
+const canReorder = () => ui.sort === "manual" && !ui.q.trim() && ui.cat === "*" && !ui.fav;
+
+function cardHtml(s, i, n, reorder) {
+  const h1 = hue(s.name), link = s.url;
+  const thumbInner = `<span class="status ${s.status}"><i></i>${STATUS[s.status]}</span><span class="mono">${esc(initials(s.name))}</span>` +
+    (link ? `<span class="go">${ICON.go}</span>` : "");
+  const thumb = link
+    ? `<a class="thumb" href="${esc(link)}" target="_blank" rel="noopener noreferrer" style="--h1:${h1};--h2:${(h1+55)%360}" aria-label="Ouvrir ${esc(s.name)}">${thumbInner}</a>`
+    : `<div class="thumb" style="--h1:${h1};--h2:${(h1+55)%360}">${thumbInner}</div>`;
+  const title = link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>` : esc(s.name);
+  const foot = link
+    ? `<span class="host">${esc(hostOf(link))}</span>`
+    : `<button class="miss" data-a="edit">+ ajouter le lien</button>`;
+  const mv = reorder ? `<span class="mv"><button class="ib" data-a="up" aria-label="Monter" ${i===0?"disabled":""}>${ICON.up}</button><button class="ib" data-a="down" aria-label="Descendre" ${i===n-1?"disabled":""}>${ICON.down}</button></span>` : "";
+  return `<article class="card" data-id="${esc(s.id)}" ${reorder?'draggable="true"':""} style="animation-delay:${Math.min(i,12)*30}ms">
+    ${thumb}
+    <div class="body">
+      <div class="row"><span class="cat">${esc(s.cat)}</span>
+        <div class="acts">${mv}
+          <button class="ib fav ${s.fav?"on":""}" data-a="fav" aria-label="Favori" aria-pressed="${s.fav}">${ICON.star}</button>
+          <button class="ib" data-a="edit" aria-label="Modifier">${ICON.edit}</button>
+          <button class="ib del" data-a="del" aria-label="Supprimer">${ICON.del}</button></div></div>
+      <h3>${title}</h3>
+      <p>${esc(s.desc) || "<span style='opacity:.5'>Pas de description.</span>"}</p>
+      ${s.tags.length ? `<div class="tags">${s.tags.map(t => `<button class="tag" data-tag="${esc(t)}">#${esc(t)}</button>`).join("")}</div>` : ""}
+      <div class="foot">${foot}</div>
+    </div></article>`;
+}
+
+function render() {
+  document.documentElement.dataset.theme = ui.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  $("#theme").innerHTML = document.documentElement.dataset.theme === "dark" ? ICON.sun : ICON.moon;
+
+  const cats = [...new Set(sites.map(s => s.cat))].sort((a,b) => a.localeCompare(b, "fr"));
+  if (ui.cat !== "*" && !cats.includes(ui.cat)) ui.cat = "*";
+  $("#chips").innerHTML = `<button class="chip ${ui.cat==="*"?"on":""}" data-cat="*">Tous<span>${sites.length}</span></button>` +
+    cats.map(c => `<button class="chip ${ui.cat===c?"on":""}" data-cat="${esc(c)}">${esc(c)}<span>${sites.filter(s=>s.cat===c).length}</span></button>`).join("");
+
+  $("#stats").innerHTML = `<div><b>${sites.length}</b>sites</div><div><b>${sites.filter(s=>s.status==="live").length}</b>en ligne</div><div><b>${cats.length}</b>catégories</div>`;
+
+  const list = visible(), reorder = canReorder();
+  const g = $("#grid");
+  g.className = "grid" + (ui.view === "list" ? " list" : "");
+  g.innerHTML = list.length ? list.map((s,i) => cardHtml(s, i, list.length, reorder)).join("")
+    : `<div class="empty" style="grid-column:1/-1"><h2>${sites.length ? "Aucun résultat" : "Aucun site pour l'instant"}</h2><p>${sites.length ? "Essaie d'autres mots-clés ou retire un filtre." : "Ajoute ton premier site avec le bouton ci-dessus."}</p></div>`;
+
+  $("#sort").value = ui.sort;
+  $("#favOnly").classList.toggle("on", ui.fav); $("#favOnly").setAttribute("aria-pressed", ui.fav);
+  $("#vGrid").classList.toggle("on", ui.view !== "list"); $("#vList").classList.toggle("on", ui.view === "list");
+}
+
+/* ───────── Modales ───────── */
+function openModal(html) { $("#modal").innerHTML = html; $("#overlay").classList.add("show"); const f = $("#modal input, #modal textarea"); f && f.focus(); }
+function closeModal() { $("#overlay").classList.remove("show"); $("#modal").innerHTML = ""; }
+let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+function siteForm(id) {
+  const s = sites.find(x => x.id === id) || {name:"",desc:"",url:"",cat:"",tags:[],status:"live",fav:false};
+  const cats = [...new Set(sites.map(x => x.cat))];
+  openModal(`<form id="f" novalidate>
+    <h2>${id ? "Modifier le site" : "Ajouter un site"}</h2>
+    <p class="sub">${id ? "Mets à jour les informations." : "Référence un nouveau site dans ton portfolio."}</p>
+    <div class="field"><label for="f-name">Nom *</label><input id="f-name" maxlength="60" value="${esc(s.name)}" placeholder="Ex. : MonSuperSite"><div class="err" id="e-name"></div></div>
+    <div class="field"><label for="f-url">Lien (https://…)</label><input id="f-url" inputmode="url" value="${esc(s.url)}" placeholder="monsite.vercel.app"><div class="err" id="e-url"></div></div>
+    <div class="field"><label for="f-desc">Description</label><textarea id="f-desc" maxlength="400" placeholder="À quoi sert ce site ?">${esc(s.desc)}</textarea></div>
+    <div class="two">
+      <div class="field"><label for="f-cat">Catégorie</label><input id="f-cat" list="cats" maxlength="30" value="${esc(s.cat)}" placeholder="Vitrine, Outil…"><datalist id="cats">${cats.map(c => `<option value="${esc(c)}">`).join("")}</datalist></div>
+      <div class="field"><label for="f-status">Statut</label><select id="f-status">${Object.entries(STATUS).map(([k,v]) => `<option value="${k}" ${k===s.status?"selected":""}>${v}</option>`).join("")}</select></div>
+    </div>
+    <div class="field"><label for="f-tags">Tags (séparés par des virgules)</label><input id="f-tags" value="${esc(s.tags.join(", "))}" placeholder="react, e-commerce"></div>
+    <label class="check"><input type="checkbox" id="f-fav" ${s.fav?"checked":""}> Marquer comme favori</label>
+    <div class="actions"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" type="submit">${id ? "Enregistrer" : "Ajouter"}</button></div>
+  </form>`);
+  $("#f").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("#f-name").value.trim(), url = normalizeUrl($("#f-url").value);
+    $("#e-name").textContent = name ? "" : "Le nom est obligatoire.";
+    $("#e-url").textContent = url === null ? "Lien invalide (ex. monsite.com)." : "";
+    if (!name || url === null) return;
+    const data = {
+      name, url, desc: $("#f-desc").value.trim(), cat: $("#f-cat").value.trim() || "Autre",
+      tags: [...new Set($("#f-tags").value.split(",").map(t => t.trim().replace(/^#/, "")).filter(Boolean))].slice(0,8),
+      status: $("#f-status").value, fav: $("#f-fav").checked
+    };
+    if (id) { Object.assign(sites.find(x => x.id === id), data); commit("Site mis à jour"); }
+    else { sites.push(sanitize({...data, id: uid(), at: Date.now()})); commit("Site ajouté"); }
+    closeModal();
+  });
+}
+
+function confirmDelete(id) {
+  const s = sites.find(x => x.id === id); if (!s) return;
+  openModal(`<h2>Supprimer « ${esc(s.name)} » ?</h2><p class="sub">Il sera retiré de ta liste. Cette action est définitive.</p>
+    <div class="actions"><button class="btn" data-close>Annuler</button><button class="btn danger" id="yes">Supprimer</button></div>`);
+  $("#yes").onclick = () => { sites = sites.filter(x => x.id !== id); closeModal(); commit("Site supprimé"); };
+}
+
+function toolsModal() {
+  openModal(`<h2>Importer / exporter</h2><p class="sub">Copie ta liste en JSON pour la sauvegarder, ou colle un JSON pour la restaurer.</p>
+    <div class="field"><textarea id="json" class="mono-area" spellcheck="false">${esc(JSON.stringify(sites, null, 2))}</textarea><div class="err" id="e-json"></div></div>
+    <div class="actions"><button class="btn" data-close>Fermer</button><button class="btn" id="copy">Copier</button><button class="btn primary" id="imp">Importer (remplace)</button></div>`);
+  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#json").value); toast("JSON copié"); } catch { $("#json").select(); toast("Sélectionné — copie avec Ctrl/⌘+C"); } };
+  $("#imp").onclick = () => {
+    try {
+      const arr = JSON.parse($("#json").value);
+      if (!Array.isArray(arr)) throw 0;
+      const clean = arr.map(sanitize).filter(Boolean);
+      if (!clean.length && arr.length) throw 0;
+      sites = clean; closeModal(); commit(`${clean.length} site(s) importé(s)`);
+    } catch { $("#e-json").textContent = "JSON invalide : attendu un tableau de sites avec au moins un « name »."; }
+  };
+}
+
+/* ───────── Événements ───────── */
+$("#q").addEventListener("input", e => { ui.q = e.target.value; render(); });
+$("#sort").addEventListener("change", e => { ui.sort = e.target.value; saveUi(); render(); });
+$("#favOnly").addEventListener("click", () => { ui.fav = !ui.fav; render(); });
+$("#vGrid").addEventListener("click", () => { ui.view = "grid"; saveUi(); render(); });
+$("#vList").addEventListener("click", () => { ui.view = "list"; saveUi(); render(); });
+$("#theme").addEventListener("click", () => { ui.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; saveUi(); render(); });
+$("#add").addEventListener("click", () => siteForm());
+$("#tools").addEventListener("click", toolsModal);
+$("#chips").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (b) { ui.cat = b.dataset.cat; render(); } });
+
+$("#grid").addEventListener("click", e => {
+  const card = e.target.closest(".card"); if (!card) return;
+  const id = card.dataset.id, tag = e.target.closest("[data-tag]");
+  if (tag) { $("#q").value = ui.q = tag.dataset.tag; render(); return; }
+  const a = e.target.closest("[data-a]")?.dataset.a; if (!a) return;
+  const i = sites.findIndex(s => s.id === id), s = sites[i];
+  if (a === "fav") { s.fav = !s.fav; commit(); }
+  else if (a === "edit") siteForm(id);
+  else if (a === "del") confirmDelete(id);
+  else if (a === "up" || a === "down") {
+    const j = a === "up" ? i - 1 : i + 1;
+    if (j >= 0 && j < sites.length) { [sites[i], sites[j]] = [sites[j], sites[i]]; commit(); }
+  }
+});
+
+/* Glisser-déposer (ordre manuel, sans filtre actif) */
+let dragId = null;
+$("#grid").addEventListener("dragstart", e => { const c = e.target.closest(".card"); if (!c) return; dragId = c.dataset.id; c.classList.add("drag"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", dragId); } catch {} });
+$("#grid").addEventListener("dragend", () => { dragId = null; document.querySelectorAll(".drag,.over").forEach(n => n.classList.remove("drag","over")); });
+$("#grid").addEventListener("dragover", e => { const c = e.target.closest(".card"); if (!c || !dragId) return; e.preventDefault(); document.querySelectorAll(".over").forEach(n => n.classList.remove("over")); if (c.dataset.id !== dragId) c.classList.add("over"); });
+$("#grid").addEventListener("drop", e => {
+  const c = e.target.closest(".card"); if (!c || !dragId || c.dataset.id === dragId) return; e.preventDefault();
+  const from = sites.findIndex(s => s.id === dragId), to = sites.findIndex(s => s.id === c.dataset.id);
+  if (from < 0 || to < 0) return;
+  sites.splice(to, 0, sites.splice(from, 1)[0]); commit();
+});
+
+$("#overlay").addEventListener("mousedown", e => { if (e.target.id === "overlay") closeModal(); });
+$("#overlay").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$("#overlay").classList.contains("show")) { e.preventDefault(); $("#q").focus(); }
+});
+
+render();
+Store.connect();
+</script>
+</body>
+</html>
