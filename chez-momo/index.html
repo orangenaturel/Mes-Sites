@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chez Momo — Pizza & Kebab à emporter</title>
+<meta name="description" content="Chez Momo, pizzas et kebabs faits minute. Commandez en ligne et récupérez votre commande sur place : 100 % à emporter.">
+<meta name="theme-color" content="#fbf5ec">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,500..800,100&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbf5ec; --bg-2:#f5ecdf; --surface:#fffdf9; --line:#eadfce;
+  --text:#3b2a22; --muted:#8a776b;
+  --accent:#e07a5f; --accent-d:#c9654b; --accent-soft:#fbe3da;
+  --sage:#a8c3a0; --sage-soft:#e6efe2; --butter:#f6d98b; --butter-soft:#fcf1d2;
+  --rose-soft:#f8dfe0; --sky-soft:#dfeaf2;
+  --radius:24px; --radius-s:16px;
+  --shadow:0 18px 40px -22px rgba(120,70,40,.35);
+  --shadow-s:0 6px 18px -10px rgba(120,70,40,.3);
+  --serif:'Fraunces',Georgia,serif; --sans:'Nunito',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--text);font:16px/1.55 var(--sans);overflow-x:hidden}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+img,svg{display:block}
+.wrap{max-width:1160px;margin:0 auto;padding:0 clamp(18px,4vw,36px)}
+h1,h2,h3{font-family:var(--serif);font-variation-settings:"SOFT" 100;letter-spacing:-.02em;line-height:1.05;font-weight:700}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:10px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Boutons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:999px;padding:14px 24px;font-weight:800;font-size:15px;background:var(--surface);color:var(--text);box-shadow:var(--shadow-s);transition:transform .15s,background .15s,box-shadow .15s;text-decoration:none}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-d)}
+.btn.ghost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.btn.wa{background:#4caf7a;color:#fff}
+.btn.wa:hover{background:#3f9a6a}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.block{width:100%}
+
+/* En-tête */
+header.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.top.scrolled{border-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:42px;height:42px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:22px;box-shadow:var(--shadow-s);transform:rotate(-6deg)}
+.logo b{font:700 24px/1 var(--serif);font-variation-settings:"SOFT" 100}
+.logo small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.nav-links{display:flex;gap:6px;align-items:center}
+.nav-links a{text-decoration:none;font-weight:700;padding:10px 14px;border-radius:999px;color:var(--muted)}
+.nav-links a:hover{color:var(--text);background:var(--bg-2)}
+.cart-btn{position:relative;padding:12px 18px}
+.cart-btn .count{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#fff;color:var(--accent-d);font-size:12px;display:grid;place-items:center}
+@media (max-width:720px){.nav-links a{display:none}.logo small{display:none}}
+
+/* Hero */
+.hero{padding:clamp(30px,6vw,70px) 0 clamp(40px,7vw,80px)}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-s);font-weight:800;font-size:13px}
+.dot{width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}
+.dot.open{background:#5cb67f;box-shadow:0 0 0 4px #5cb67f33}
+.dot.closed{background:var(--accent)}
+.hero h1{font-size:clamp(42px,7.4vw,84px);margin:22px 0 18px}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero p.lead{font-size:clamp(17px,2vw,19px);color:var(--muted);max-width:30em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.takeaway-note{display:flex;align-items:center;gap:12px;margin-top:28px;padding:14px 18px;border-radius:var(--radius-s);background:var(--butter-soft);max-width:30em;font-size:14px;font-weight:600}
+.takeaway-note span{font-size:22px}
+.hero-art{position:relative;aspect-ratio:1;max-width:480px;justify-self:center;width:100%}
+.blob{position:absolute;inset:4%;background:var(--accent-soft);border-radius:58% 42% 52% 48%/48% 55% 45% 52%;animation:morph 14s ease-in-out infinite}
+@keyframes morph{50%{border-radius:42% 58% 45% 55%/55% 42% 58% 45%}}
+.pizza{position:absolute;inset:14%;animation:spin 60s linear infinite;filter:drop-shadow(0 24px 30px rgba(140,70,30,.25))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.float{position:absolute;display:grid;place-items:center;width:74px;height:74px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow);font-size:36px;animation:bob 5s ease-in-out infinite}
+.float.f1{top:4%;right:6%;transform:rotate(8deg)}
+.float.f2{bottom:8%;left:0;animation-delay:-2s}
+.float.f3{bottom:2%;right:14%;width:60px;height:60px;font-size:28px;animation-delay:-3.5s}
+@keyframes bob{50%{translate:0 -10px}}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-art{max-width:340px;order:-1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Étapes */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:clamp(50px,8vw,90px)}
+.step{background:var(--surface);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow-s);display:flex;gap:16px;align-items:flex-start}
+.step-n{flex:none;width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font:700 20px var(--serif)}
+.step:nth-child(1) .step-n{background:var(--accent-soft);color:var(--accent-d)}
+.step:nth-child(2) .step-n{background:var(--butter-soft);color:#a77d14}
+.step:nth-child(3) .step-n{background:var(--sage-soft);color:#4f7a48}
+.step h3{font-size:19px;margin-bottom:4px}
+.step p{color:var(--muted);font-size:14px}
+@media (max-width:860px){.steps{grid-template-columns:1fr}}
+
+/* Sections */
+section.block{padding-bottom:clamp(60px,9vw,100px)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-d)}
+.sec-head h2{font-size:clamp(34px,5vw,52px);margin-top:8px}
+.sec-head p{color:var(--muted);max-width:28em}
+
+/* Catégories */
+.cats{position:sticky;top:72px;z-index:30;background:var(--bg);padding:12px 0;margin-bottom:12px}
+.cats-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.cats-scroll::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;padding:11px 18px;border-radius:999px;background:var(--surface);font-weight:800;font-size:14px;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted);transition:all .15s;white-space:nowrap}
+.chip:hover{color:var(--text)}
+.chip.on{background:var(--text);color:var(--bg);box-shadow:none}
+
+.cat-title{display:flex;align-items:center;gap:12px;font-size:28px;margin:30px 0 16px}
+.cat-title span{font-size:26px}
+.cat-title small{font:600 14px var(--sans);color:var(--muted);letter-spacing:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow-s);transition:transform .2s,box-shadow .2s;text-align:left;border:0}
+.card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.card-top{display:flex;gap:14px;align-items:flex-start}
+.thumb{flex:none;width:72px;height:72px;border-radius:20px;display:grid;place-items:center;font-size:36px}
+.card h3{font-size:19px;margin-bottom:3px}
+.card p{font-size:13.5px;color:var(--muted);line-height:1.45}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bg-2);color:var(--muted)}
+.tag.veg{background:var(--sage-soft);color:#4f7a48}
+.tag.hot{background:var(--accent-soft);color:var(--accent-d)}
+.tag.new{background:var(--butter-soft);color:#94700f}
+.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:4px}
+.price{font:700 19px var(--serif)}
+.price small{font:600 12px var(--sans);color:var(--muted);margin-right:3px}
+.add{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;display:grid;place-items:center;transition:transform .15s,background .15s}
+.add:hover{background:var(--accent-d);transform:rotate(90deg)}
+
+/* Infos */
+.info-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}
+.panel{background:var(--surface);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-s)}
+.panel h3{font-size:22px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.hours{width:100%;border-collapse:collapse}
+.hours td{padding:10px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.hours tr:last-child td{border-bottom:0}
+.hours td:last-child{text-align:right;color:var(--muted);font-weight:600}
+.hours tr.today td{font-weight:800;color:var(--text)}
+.hours tr.today td:first-child::after{content:"aujourd'hui";margin-left:8px;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-d)}
+.contact-list{display:grid;gap:16px}
+.contact-list div{display:flex;gap:14px;align-items:flex-start}
+.contact-list .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:var(--bg-2)}
+.contact-list b{display:block}
+.contact-list span,.contact-list a{color:var(--muted);font-size:15px}
+.pay{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pay span{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--sage-soft);color:#4f7a48}
+@media (max-width:860px){.info-grid{grid-template-columns:1fr}}
+
+footer{padding:34px 0 120px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* Barre panier mobile */
+.mbar{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:45;display:none}
+.mbar .btn{width:100%;justify-content:space-between;padding:16px 22px;box-shadow:0 18px 40px -14px rgba(201,101,75,.7)}
+@media (max-width:720px){.mbar.show{display:block}}
+
+/* Voile + tiroirs */
+.veil{position:fixed;inset:0;background:rgba(59,42,34,.32);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.show{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);z-index:70;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:-20px 0 50px -20px rgba(90,50,30,.35);border-radius:28px 0 0 28px}
+.drawer.show{transform:none}
+.d-head{display:flex;justify-content:space-between;align-items:center;padding:22px 24px 14px}
+.d-head h2{font-size:28px}
+.x{width:42px;height:42px;border-radius:50%;border:0;background:var(--surface);box-shadow:var(--shadow-s);display:grid;place-items:center}
+.d-body{flex:1;overflow-y:auto;padding:4px 24px 20px}
+.d-foot{padding:18px 24px calc(20px + env(safe-area-inset-bottom));background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -10px 30px -20px rgba(90,50,30,.3)}
+.badge-takeaway{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:700;background:var(--butter-soft);padding:10px 14px;border-radius:14px;margin-bottom:14px}
+.line{display:flex;gap:12px;padding:14px 0;border-bottom:1px dashed var(--line)}
+.line .thumb{width:52px;height:52px;border-radius:16px;font-size:26px}
+.line-main{flex:1;min-width:0}
+.line-main b{display:block;font-size:15px}
+.line-main small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+.line-side{display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;gap:8px}
+.line-side .p{font-weight:800;font-size:15px}
+.qty{display:inline-flex;align-items:center;background:var(--surface);border-radius:999px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.qty button{width:30px;height:30px;border:0;background:none;border-radius:50%;font-weight:800;font-size:16px}
+.qty button:hover{background:var(--bg-2)}
+.qty span{min-width:22px;text-align:center;font-weight:800;font-size:14px}
+.empty{text-align:center;padding:50px 10px;color:var(--muted)}
+.empty div{font-size:54px;margin-bottom:10px}
+.empty h3{color:var(--text);font-size:22px;margin-bottom:6px}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.total span{color:var(--muted);font-weight:700}
+.total b{font:700 26px var(--serif)}
+
+/* Formulaire */
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label,.field .lbl{font-size:13px;font-weight:800}
+.field input,.field select,.field textarea{width:100%;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);outline:none;transition:border-color .15s,box-shadow .15s}
+.field textarea{resize:vertical;min-height:70px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.field .err{color:var(--accent-d);font-size:12.5px;font-weight:700;display:none}
+.field.bad .err{display:block}
+.field.bad input{border-color:var(--accent)}
+.slots{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.slot{flex:none;border:0;padding:10px 14px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);font-weight:800;font-size:14px}
+.slot small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}
+.slot.on{background:var(--accent);color:#fff;box-shadow:none}
+.slot.on small{color:#ffe7df}
+.notice{font-size:13px;color:var(--muted);background:var(--bg-2);padding:12px 14px;border-radius:14px;margin-bottom:14px}
+.recap{background:var(--surface);border-radius:var(--radius-s);padding:14px 16px;font-size:14px;margin-bottom:16px;box-shadow:var(--shadow-s)}
+.recap div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.recap div span:last-child{font-weight:700;white-space:nowrap}
+.back{border:0;background:none;font-weight:800;color:var(--muted);display:inline-flex;align-items:center;gap:6px;margin-bottom:12px}
+.btn-row{display:grid;gap:10px}
+
+/* Modale article */
+.modal{position:fixed;left:50%;top:50%;width:min(520px,calc(100% - 24px));max-height:min(88vh,760px);background:var(--bg);z-index:70;border-radius:30px;display:flex;flex-direction:column;transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:all .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 80px -30px rgba(90,50,30,.5)}
+.modal.show{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+.m-hero{display:flex;gap:16px;align-items:center;padding:24px 24px 10px}
+.m-hero .thumb{width:84px;height:84px;font-size:44px;border-radius:24px}
+.m-hero h2{font-size:28px}
+.m-hero p{color:var(--muted);font-size:14px;margin-top:4px}
+.m-body{overflow-y:auto;padding:8px 24px 16px}
+.group{margin-top:16px}
+.group-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.group-h b{font-size:15px}
+.group-h small{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--bg-2);padding:3px 9px;border-radius:999px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;transition:box-shadow .15s,background .15s}
+.opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent);background:#fff8f5}
+.opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt span{flex:1;font-weight:700;font-size:14.5px}
+.opt em{font-style:normal;font-size:13px;color:var(--muted);font-weight:700}
+.opt.dis{opacity:.45;cursor:not-allowed}
+.m-foot{display:flex;gap:12px;align-items:center;padding:16px 24px 22px;border-top:1px solid var(--line)}
+.m-foot .qty button{width:40px;height:40px}
+.m-foot .btn{flex:1}
+@media (max-width:560px){
+  .modal{top:auto;bottom:0;left:0;width:100%;border-radius:30px 30px 0 0;transform:translateY(100%);max-height:92vh}
+  .modal.show{transform:none}
+  .m-foot{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .drawer{border-radius:0}
+}
+
+/* Confirmation */
+.done{text-align:center;padding:20px 4px}
+.done .big{width:96px;height:96px;margin:10px auto 16px;border-radius:32px;background:var(--sage-soft);display:grid;place-items:center;font-size:48px}
+.done h3{font-size:28px;margin-bottom:8px}
+.done p{color:var(--muted)}
+.order-no{display:inline-block;margin:16px 0;padding:10px 18px;border-radius:14px;background:var(--surface);box-shadow:var(--shadow-s);font:700 22px var(--serif);letter-spacing:.04em}
+
+/* Toast */
+.toast{position:fixed;left:50%;top:86px;transform:translate(-50%,-14px);background:var(--text);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:all .25s;z-index:90;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="logo" href="#accueil" aria-label="Chez Momo, accueil">
+      <span class="logo-mark" aria-hidden="true">🍕</span>
+      <span><b>Chez Momo</b><small>Pizza &amp; Kebab</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Navigation principale">
+      <a href="#menu">La carte</a>
+      <a href="#infos">Horaires &amp; accès</a>
+      <button class="btn primary cart-btn" id="cartBtn" aria-label="Ouvrir le panier">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>Panier</span><span class="count" id="cartCount">0</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="accueil">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="pill"><i class="dot" id="statusDot"></i><span id="statusText">…</span></span>
+        <h1>Pizza &amp; kebab,<br>faits <em>minute</em>.</h1>
+        <p class="lead">Pâte maison, viande grillée à la broche, sauces généreuses. Commandez en ligne, on prépare, vous passez récupérer — tout chaud.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#menu">Commander à emporter
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn ghost" href="#infos">Horaires &amp; adresse</a>
+        </div>
+        <div class="takeaway-note"><span aria-hidden="true">🛍️</span>
+          <div>Ici, c'est <b>100&nbsp;% à emporter</b>&nbsp;: pas de livraison ni de service en salle. Paiement au comptoir lors du retrait.</div></div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="blob"></div>
+        <svg class="pizza" viewBox="0 0 200 200">
+          <circle cx="100" cy="100" r="96" fill="#e9b26b"/>
+          <circle cx="100" cy="100" r="84" fill="#d9573c"/>
+          <path d="M100 24c30 4 56 18 68 46 9 22 2 54-18 72-22 20-58 26-84 12C40 140 22 110 26 84 31 50 64 20 100 24z" fill="#f8dd8f"/>
+          <g fill="#c84a32"><circle cx="72" cy="66" r="12"/><circle cx="128" cy="62" r="11"/><circle cx="140" cy="112" r="12"/><circle cx="86" cy="130" r="11"/><circle cx="106" cy="96" r="10"/></g>
+          <g fill="#c84a32" opacity=".35"><circle cx="72" cy="66" r="5"/><circle cx="140" cy="112" r="5"/></g>
+          <g fill="#7fa86f"><ellipse cx="100" cy="58" rx="7" ry="4" transform="rotate(-30 100 58)"/><ellipse cx="60" cy="104" rx="7" ry="4" transform="rotate(40 60 104)"/><ellipse cx="120" cy="138" rx="7" ry="4" transform="rotate(-10 120 138)"/><ellipse cx="150" cy="84" rx="7" ry="4" transform="rotate(60 150 84)"/></g>
+          <g fill="#3b2a22" opacity=".8"><circle cx="90" cy="80" r="3.5"/><circle cx="124" cy="86" r="3.5"/><circle cx="72" cy="112" r="3.5"/><circle cx="114" cy="122" r="3.5"/></g>
+          <g stroke="#e9b26b" stroke-width="3" opacity=".9"><path d="M100 4v192M4 100h192M32 32l136 136M168 32 32 168"/></g>
+        </svg>
+        <div class="float f1">🥙</div>
+        <div class="float f2">🍟</div>
+        <div class="float f3">🥤</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap steps">
+    <div class="step"><div class="step-n">1</div><div><h3>Composez</h3><p>Choisissez vos pizzas, kebabs, tacos et menus, avec vos sauces préférées.</p></div></div>
+    <div class="step"><div class="step-n">2</div><div><h3>Choisissez l'heure</h3><p>Indiquez quand vous passez. On lance la préparation pour que tout soit prêt pile à l'heure.</p></div></div>
+    <div class="step"><div class="step-n">3</div><div><h3>Récupérez &amp; payez</h3><p>Passez au comptoir, donnez votre numéro de commande et réglez sur place.</p></div></div>
+  </div>
+
+  <section class="block" id="menu">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">La carte</div><h2>Qu'est-ce qui vous fait envie&nbsp;?</h2></div>
+        <p>Touchez un plat pour choisir la taille, la viande ou les sauces, puis ajoutez-le au panier.</p>
+      </div>
+      <div class="cats"><div class="cats-scroll" id="cats" role="tablist" aria-label="Catégories"></div></div>
+      <div id="menuList"></div>
+    </div>
+  </section>
+
+  <section class="block" id="infos">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow">Infos pratiques</div><h2>Passez nous voir</h2></div>
+        <p>Commande en ligne ou au comptoir : dans les deux cas, c'est à emporter.</p>
+      </div>
+      <div class="info-grid">
+        <div class="panel">
+          <h3>🕒 Horaires</h3>
+          <table class="hours" id="hours"></table>
+        </div>
+        <div class="panel">
+          <h3>📍 Nous trouver</h3>
+          <div class="contact-list">
+            <div><span class="ic">🏠</span><div><b>Adresse</b><a id="addrLink" target="_blank" rel="noopener"></a></div></div>
+            <div><span class="ic">📞</span><div><b>Téléphone</b><a id="telLink"></a></div></div>
+            <div><span class="ic">💳</span><div><b>Paiement sur place</b><div class="pay" id="payList"></div></div></div>
+            <div><span class="ic">🛍️</span><div><b>À emporter uniquement</b><span>Pas de livraison, pas de consommation sur place.</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Chez Momo — Pizza &amp; Kebab</span>
+    <span>Fait maison · À emporter</span>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar"><button class="btn primary" id="mbarBtn"><span>Voir le panier · <b id="mbarCount">0</b></span><b id="mbarTotal">0,00 €</b></button></div>
+
+<div class="veil" id="veil"></div>
+
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" aria-hidden="true">
+  <div class="d-head"><h2 id="drawerTitle">Votre panier</h2><button class="x" data-close aria-label="Fermer">✕</button></div>
+  <div class="d-body" id="dBody"></div>
+  <div class="d-foot" id="dFoot"></div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ═════════════════ CONFIGURATION DU RESTAURANT — à adapter ═════════════════ */
+const RESTO = {
+  name: "Chez Momo",
+  address: "12 rue de la République, 75000 Paris",   // ← votre adresse
+  phone: "01 23 45 67 89",                          // ← affiché sur le site
+  orderTo: "33600000000",                           // ← numéro qui reçoit les commandes (format international, sans + ni espaces)
+  prepMinutes: 20,                                  // délai minimum de préparation
+  slotStep: 15,                                     // intervalle des créneaux (min)
+  payments: ["Carte bancaire", "Espèces", "Tickets resto"],
+  // Horaires : 0 = dimanche … 6 = samedi. [] = fermé.
+  hours: {
+    1: [["11:30","14:30"],["18:00","23:00"]],
+    2: [["11:30","14:30"],["18:00","23:00"]],
+    3: [["11:30","14:30"],["18:00","23:00"]],
+    4: [["11:30","14:30"],["18:00","23:00"]],
+    5: [["11:30","14:30"],["18:00","23:30"]],
+    6: [["11:30","23:30"]],
+    0: [["18:00","23:00"]]
+  }
+};
+
+/* Groupes d'options réutilisables */
+const SAUCES = ["Blanche","Algérienne","Samouraï","Harissa","Andalouse","Biggy","Barbecue","Ketchup","Mayonnaise"].map(n => ({n, p:0}));
+const OPTS = {
+  size:   {label:"Taille", type:"one", choices:[{n:"Junior 26 cm",p:0},{n:"Senior 33 cm",p:3},{n:"Méga 40 cm",p:7}]},
+  crust:  {label:"Pâte", type:"one", choices:[{n:"Classique",p:0},{n:"Fine",p:0},{n:"Bords farcis fromage",p:2}]},
+  extra:  {label:"Suppléments", type:"many", max:4, choices:[{n:"Mozzarella",p:1.5},{n:"Chèvre",p:1.5},{n:"Champignons",p:1},{n:"Œuf",p:1},{n:"Merguez",p:2},{n:"Poulet",p:2}]},
+  bread:  {label:"Pain", type:"one", choices:[{n:"Pain maison",p:0},{n:"Galette",p:0},{n:"Assiette (sans pain)",p:2}]},
+  meat:   {label:"Viande", type:"one", choices:[{n:"Kebab (veau-dinde)",p:0},{n:"Poulet mariné",p:0},{n:"Mixte",p:0},{n:"Steak haché",p:0.5}]},
+  tmeat:  {label:"Viande", type:"many", max:2, min:1, hint:"1 à 2", choices:[{n:"Kebab",p:0},{n:"Poulet",p:0},{n:"Cordon bleu",p:0},{n:"Nuggets",p:0},{n:"Merguez",p:0},{n:"Steak haché",p:0}]},
+  tsize:  {label:"Taille", type:"one", choices:[{n:"M · 1 viande",p:0},{n:"L · 2 viandes",p:2},{n:"XL · 3 viandes",p:5}]},
+  sauce:  {label:"Sauces", type:"many", max:2, min:1, hint:"1 à 2", choices:SAUCES},
+  crudit: {label:"Crudités", type:"many", max:4, hint:"au choix", choices:[{n:"Salade",p:0},{n:"Tomate",p:0},{n:"Oignon",p:0},{n:"Sans crudités",p:0}]},
+  menu:   {label:"Formule", type:"one", choices:[{n:"Seul",p:0},{n:"Menu : frites + boisson 33 cl",p:2.5}]},
+  drink:  {label:"Parfum", type:"one", choices:["Coca-Cola","Coca Zéro","Fanta","Oasis tropical","Ice Tea","Eau minérale"].map(n => ({n,p:0}))}
+};
+
+/* La carte */
+const CATS = [
+  {id:"pizzas",  name:"Pizzas",    emoji:"🍕", note:"Junior · Senior · Méga", bg:"var(--accent-soft)"},
+  {id:"kebabs",  name:"Kebabs & sandwichs", emoji:"🥙", note:"Frites maison incluses", bg:"var(--butter-soft)"},
+  {id:"tacos",   name:"Tacos",     emoji:"🌯", note:"Sauce fromagère maison", bg:"var(--rose-soft)"},
+  {id:"plates",  name:"Assiettes", emoji:"🍽️", note:"Servies avec frites et salade", bg:"var(--sage-soft)"},
+  {id:"sides",   name:"À côté",    emoji:"🍟", note:"", bg:"var(--butter-soft)"},
+  {id:"desserts",name:"Desserts",  emoji:"🍰", note:"", bg:"var(--rose-soft)"},
+  {id:"drinks",  name:"Boissons",  emoji:"🥤", note:"", bg:"var(--sky-soft)"}
+];
+const PIZZA = ["size","crust","extra"], KEBAB = ["bread","meat","crudit","sauce","menu"];
+const MENU = [
+  {id:"marg",   cat:"pizzas", name:"Margherita", desc:"Sauce tomate, mozzarella, origan, basilic frais.", price:8.5, emoji:"🍅", tags:["veg"], opts:PIZZA},
+  {id:"reine",  cat:"pizzas", name:"Reine", desc:"Sauce tomate, mozzarella, jambon de dinde, champignons frais.", price:10, emoji:"🍄", opts:PIZZA},
+  {id:"4from",  cat:"pizzas", name:"4 Fromages", desc:"Crème fraîche, mozzarella, chèvre, emmental, gorgonzola.", price:11, emoji:"🧀", tags:["veg"], opts:PIZZA},
+  {id:"orient", cat:"pizzas", name:"Orientale", desc:"Sauce tomate, mozzarella, merguez, poivrons, oignons, œuf.", price:11, emoji:"🌶️", tags:["hot"], opts:PIZZA},
+  {id:"pkebab", cat:"pizzas", name:"Pizza Kebab", desc:"Base crème, mozzarella, viande kebab, oignons, sauce blanche.", price:11.5, emoji:"🥙", tags:["new"], opts:PIZZA},
+  {id:"chick",  cat:"pizzas", name:"Chicken BBQ", desc:"Sauce barbecue, mozzarella, poulet mariné, oignons rouges, poivrons.", price:11.5, emoji:"🍗", opts:PIZZA},
+  {id:"vege",   cat:"pizzas", name:"Végétarienne", desc:"Sauce tomate, mozzarella, poivrons, champignons, olives, artichauts.", price:10, emoji:"🫑", tags:["veg"], opts:PIZZA},
+  {id:"momo",   cat:"pizzas", name:"La Momo", desc:"La signature : crème, mozzarella, poulet, viande kebab, pommes de terre, sauce samouraï.", price:12.5, emoji:"⭐", tags:["hot","new"], opts:PIZZA},
+
+  {id:"kebab",  cat:"kebabs", name:"Kebab classique", desc:"Viande grillée à la broche, crudités, sauce au choix, frites.", price:7.5, emoji:"🥙", opts:KEBAB},
+  {id:"kebabxl",cat:"kebabs", name:"Kebab XL", desc:"Double viande pour les grosses faims, crudités, sauce, frites.", price:9.5, emoji:"💪", opts:KEBAB},
+  {id:"durum",  cat:"kebabs", name:"Dürüm", desc:"Galette roulée, viande, crudités, sauce, servi avec frites.", price:8, emoji:"🌯", opts:["meat","crudit","sauce","menu"]},
+  {id:"americ", cat:"kebabs", name:"Américain", desc:"Baguette, 2 steaks hachés, cheddar, crudités, frites dans le pain.", price:8, emoji:"🍔", opts:["crudit","sauce","menu"]},
+  {id:"falafel",cat:"kebabs", name:"Falafel", desc:"Falafels maison, houmous, crudités, sauce blanche, frites.", price:7.5, emoji:"🧆", tags:["veg"], opts:["bread","crudit","sauce","menu"]},
+
+  {id:"tacos",  cat:"tacos", name:"Tacos", desc:"Galette grillée, frites, sauce fromagère maison et viandes au choix.", price:7.5, emoji:"🌯", opts:["tsize","tmeat","sauce","menu"]},
+  {id:"tacosgr",cat:"tacos", name:"Tacos gratiné", desc:"Notre tacos, gratiné au four sous une couche de cheddar fondant.", price:9, emoji:"🧀", tags:["new"], opts:["tsize","tmeat","sauce","menu"]},
+
+  {id:"akebab", cat:"plates", name:"Assiette kebab", desc:"Viande kebab, frites, salade, tomates, oignons, pain, 2 sauces.", price:11.5, emoji:"🍽️", opts:["meat","sauce"]},
+  {id:"amixte", cat:"plates", name:"Assiette mixte", desc:"Kebab + brochette de poulet, frites, salade, pain, 2 sauces.", price:13, emoji:"🍢", opts:["sauce"]},
+  {id:"aenf",   cat:"plates", name:"Menu enfant", desc:"Nuggets ou mini-kebab, petite frite, Capri-Sun et surprise.", price:6.5, emoji:"🧒", opts:[]},
+
+  {id:"frites", cat:"sides", name:"Frites maison", desc:"Grande portion, croustillantes, salées comme il faut.", price:3, emoji:"🍟", tags:["veg"], opts:[]},
+  {id:"fritesc",cat:"sides", name:"Frites cheddar", desc:"Frites nappées de cheddar fondu et oignons frits.", price:4.5, emoji:"🧀", tags:["veg"], opts:[]},
+  {id:"nugg",   cat:"sides", name:"Nuggets × 6", desc:"Poulet pané croustillant, une sauce au choix.", price:4.5, emoji:"🍗", opts:[]},
+  {id:"wings",  cat:"sides", name:"Wings épicées × 6", desc:"Ailes de poulet marinées et grillées.", price:5.5, emoji:"🔥", tags:["hot"], opts:[]},
+  {id:"salade", cat:"sides", name:"Salade fraîcheur", desc:"Salade, tomates, concombre, maïs, feta, vinaigrette.", price:6, emoji:"🥗", tags:["veg"], opts:[]},
+
+  {id:"tiram",  cat:"desserts", name:"Tiramisu maison", desc:"Le classique, mascarpone et café, fait chaque matin.", price:3.5, emoji:"☕", tags:["veg"], opts:[]},
+  {id:"fondant",cat:"desserts", name:"Fondant chocolat", desc:"Cœur coulant, à réchauffer 15 secondes.", price:3.5, emoji:"🍫", tags:["veg"], opts:[]},
+  {id:"baklava",cat:"desserts", name:"Baklavas × 3", desc:"Pistache, miel et pâte feuilletée.", price:3, emoji:"🍯", tags:["veg"], opts:[]},
+  {id:"pnutella",cat:"desserts",name:"Pizza Nutella", desc:"Petite pizza sucrée, Nutella et banane.", price:6, emoji:"🍌", tags:["veg"], opts:[]},
+
+  {id:"can",    cat:"drinks", name:"Canette 33 cl", desc:"Bien fraîche.", price:1.8, emoji:"🥫", opts:["drink"]},
+  {id:"bottle", cat:"drinks", name:"Bouteille 1,5 L", desc:"Pour partager avec la pizza.", price:3.5, emoji:"🍾", opts:["drink"]},
+  {id:"ayran",  cat:"drinks", name:"Ayran", desc:"Boisson lactée salée, parfaite avec un kebab.", price:2, emoji:"🥛", opts:[]}
+];
+const TAGS = {veg:["veg","Végé"], hot:["hot","Épicé"], new:["new","Nouveau"]};
+const DAYS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+
+/* ═════════════════ Utilitaires ═════════════════ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = n => new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n);
+const toMin = hm => { const [h,m] = hm.split(":").map(Number); return h*60+m; };
+const hm = m => `${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
+const store = {
+  get(k, d){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+const byId = Object.fromEntries(MENU.map(i => [i.id, i]));
+const catOf = id => CATS.find(c => c.id === id);
+let toastT;
+function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2200); }
+
+/* ═════════════════ Horaires ═════════════════ */
+const nowMin = d => d.getHours()*60 + d.getMinutes();
+function status(d = new Date()){
+  const day = d.getDay(), m = nowMin(d);
+  for (const [a,b] of RESTO.hours[day] || []) if (m >= toMin(a) && m < toMin(b)) return {open:true, text:`Ouvert · jusqu'à ${b.replace(":","h")}`};
+  const later = (RESTO.hours[day] || []).find(([a]) => toMin(a) > m);
+  if (later) return {open:false, text:`Fermé · ouvre à ${later[0].replace(":","h")}`};
+  for (let i = 1; i <= 7; i++){
+    const dd = (day+i)%7, w = RESTO.hours[dd];
+    if (w && w.length) return {open:false, text:`Fermé · ouvre ${i===1?"demain":DAYS[dd].toLowerCase()} à ${w[0][0].replace(":","h")}`};
+  }
+  return {open:false, text:"Fermé"};
+}
+/** Créneaux de retrait : aujourd'hui (≥ maintenant + préparation), sinon le prochain jour ouvert. */
+function slots(d = new Date()){
+  const out = [];
+  for (let off = 0; off < 7 && out.length === 0; off++){
+    const day = (d.getDay()+off)%7, min = off === 0 ? nowMin(d) + RESTO.prepMinutes : -1;
+    const label = off === 0 ? "Aujourd'hui" : off === 1 ? "Demain" : DAYS[day];
+    for (const [a,b] of RESTO.hours[day] || []){
+      const start = toMin(a) + (off === 0 ? 0 : RESTO.prepMinutes), end = toMin(b);
+      for (let t = Math.ceil(Math.max(start, min)/RESTO.slotStep)*RESTO.slotStep; t <= end; t += RESTO.slotStep)
+        out.push({day:label, time:hm(t), key:`${off}-${t}`});
+    }
+  }
+  return out;
+}
+
+/* ═════════════════ Panier ═════════════════ */
+let cart = store.get("momo:cart", []).filter(l => byId[l.id] && l.qty > 0);
+const saveCart = () => store.set("momo:cart", cart);
+function unitPrice(item, sel){
+  let p = item.price;
+  for (const g of item.opts) for (const n of (sel[g] || [])) { const c = OPTS[g].choices.find(c => c.n === n); if (c) p += c.p; }
+  return Math.round(p*100)/100;
+}
+const lineDesc = (item, sel) => item.opts.map(g => (sel[g] || []).length ? sel[g].join(", ") : "").filter(Boolean).join(" · ");
+const cartCount = () => cart.reduce((s,l) => s + l.qty, 0);
+const cartTotal = () => cart.reduce((s,l) => s + unitPrice(byId[l.id], l.sel)*l.qty, 0);
+function addToCart(id, sel, qty){
+  const key = id + "|" + JSON.stringify(sel);
+  const ex = cart.find(l => l.key === key);
+  if (ex) ex.qty += qty; else cart.push({key, id, sel, qty});
+  saveCart(); renderCartBadges();
+}
+
+/* ═════════════════ Rendu carte ═════════════════ */
+function renderMenu(){
+  $("#cats").innerHTML = CATS.map((c,i) => `<button class="chip${i===0?" on":""}" data-cat="${c.id}" role="tab">${c.emoji} ${esc(c.name)}</button>`).join("");
+  $("#menuList").innerHTML = CATS.map(c => `
+    <div id="cat-${c.id}" class="cat-sec">
+      <h3 class="cat-title"><span>${c.emoji}</span>${esc(c.name)} ${c.note ? `<small>· ${esc(c.note)}</small>` : ""}</h3>
+      <div class="grid">${MENU.filter(i => i.cat === c.id).map(i => `
+        <button class="card" data-item="${i.id}" aria-label="${esc(i.name)}, ${i.opts.length ? "à partir de " : ""}${eur(i.price)}">
+          <div class="card-top">
+            <div class="thumb" style="background:${c.bg}" aria-hidden="true">${i.emoji}</div>
+            <div><h3>${esc(i.name)}</h3><p>${esc(i.desc)}</p>
+              ${i.tags ? `<div class="tags">${i.tags.map(t => `<span class="tag ${TAGS[t][0]}">${TAGS[t][1]}</span>`).join("")}</div>` : ""}</div>
+          </div>
+          <div class="card-foot">
+            <span class="price">${i.opts.some(g => OPTS[g].choices.some(c => c.p > 0)) ? "<small>dès</small>" : ""}${eur(i.price)}</span>
+            <span class="add" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+          </div>
+        </button>`).join("")}</div>
+    </div>`).join("");
+}
+
+function renderInfos(){
+  const today = new Date().getDay();
+  $("#hours").innerHTML = [1,2,3,4,5,6,0].map(d => {
+    const w = RESTO.hours[d] || [];
+    return `<tr class="${d===today?"today":""}"><td>${DAYS[d]}</td><td>${w.length ? w.map(([a,b]) => `${a.replace(":","h")} – ${b.replace(":","h")}`).join(" · ") : "Fermé"}</td></tr>`;
+  }).join("");
+  const a = $("#addrLink"); a.textContent = RESTO.address; a.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(RESTO.name + " " + RESTO.address);
+  const t = $("#telLink"); t.textContent = RESTO.phone; t.href = "tel:" + RESTO.phone.replace(/\s/g,"");
+  $("#payList").innerHTML = RESTO.payments.map(p => `<span>${esc(p)}</span>`).join("");
+  $("#year").textContent = new Date().getFullYear();
+}
+function renderStatus(){
+  const s = status();
+  $("#statusDot").className = "dot " + (s.open ? "open" : "closed");
+  $("#statusText").textContent = s.text;
+}
+function renderCartBadges(){
+  const n = cartCount();
+  $("#cartCount").textContent = n; $("#mbarCount").textContent = n + (n > 1 ? " articles" : " article");
+  $("#mbarTotal").textContent = eur(cartTotal());
+  $("#mbar").classList.toggle("show", n > 0 && !$("#drawer").classList.contains("show"));
+}
+
+/* ═════════════════ Calques (modale / tiroir) ═════════════════ */
+let lastFocus = null;
+function openLayer(el){
+  lastFocus = document.activeElement;
+  $("#veil").classList.add("show"); el.classList.add("show"); el.setAttribute("aria-hidden","false");
+  document.body.classList.add("lock"); $("#mbar").classList.remove("show");
+  setTimeout(() => (el.querySelector("[data-autofocus]") || el.querySelector("button, input"))?.focus(), 60);
+}
+function closeLayers(){
+  for (const el of [$("#modal"), $("#drawer")]) { el.classList.remove("show"); el.setAttribute("aria-hidden","true"); }
+  $("#veil").classList.remove("show"); document.body.classList.remove("lock");
+  renderCartBadges(); lastFocus?.focus?.();
+}
+
+/* ═════════════════ Modale article ═════════════════ */
+function openItem(id){
+  const item = byId[id], cat = catOf(item.cat);
+  if (!item.opts.length) { addToCart(id, {}, 1); toast(`${item.name} ajouté au panier`); return; }
+  const sel = {}; item.opts.forEach(g => sel[g] = OPTS[g].type === "one" ? [OPTS[g].choices[0].n] : []);
+  let qty = 1;
+  const m = $("#modal");
+  m.innerHTML = `
+    <div class="m-hero">
+      <div class="thumb" style="background:${cat.bg}" aria-hidden="true">${item.emoji}</div>
+      <div style="flex:1"><h2 id="mTitle">${esc(item.name)}</h2><p>${esc(item.desc)}</p></div>
+      <button class="x" data-close aria-label="Fermer" style="align-self:flex-start">✕</button>
+    </div>
+    <div class="m-body">${item.opts.map(g => { const o = OPTS[g]; return `
+      <fieldset class="group" style="border:0"><legend class="sr">${esc(o.label)}</legend>
+        <div class="group-h"><b>${esc(o.label)}</b><small>${o.type === "one" ? "1 choix" : o.hint || `jusqu'à ${o.max}`}${o.min ? " · obligatoire" : ""}</small></div>
+        <div class="opts">${o.choices.map((c,i) => `
+          <label class="opt"><input type="${o.type === "one" ? "radio" : "checkbox"}" name="${g}" value="${esc(c.n)}" ${o.type === "one" && i === 0 ? "checked" : ""}>
+            <span>${esc(c.n)}</span>${c.p ? `<em>+${eur(c.p)}</em>` : ""}</label>`).join("")}</div>
+      </fieldset>`; }).join("")}
+    </div>
+    <div class="m-foot">
+      <div class="qty"><button data-q="-1" aria-label="Moins">−</button><span id="mQty">1</span><button data-q="1" aria-label="Plus">+</button></div>
+      <button class="btn primary" id="mAdd"></button>
+    </div>`;
+  const refresh = () => {
+    for (const g of item.opts){
+      const o = OPTS[g], boxes = $$(`input[name="${g}"]`, m);
+      sel[g] = boxes.filter(b => b.checked).map(b => b.value);
+      if (o.type === "many" && o.max) boxes.forEach(b => { const off = !b.checked && sel[g].length >= o.max; b.disabled = off; b.closest(".opt").classList.toggle("dis", off); });
+    }
+    // « Sans crudités » est exclusif
+    if (sel.crudit?.includes("Sans crudités") && sel.crudit.length > 1) {
+      $$('input[name="crudit"]', m).forEach(b => { if (b.value !== "Sans crudités") b.checked = false; }); return refresh();
+    }
+    const missing = item.opts.find(g => OPTS[g].min && sel[g].length < OPTS[g].min);
+    const btn = $("#mAdd", m);
+    btn.disabled = !!missing;
+    btn.innerHTML = missing ? `Choisissez : ${esc(OPTS[missing].label.toLowerCase())}` : `Ajouter · ${eur(unitPrice(item, sel)*qty)}`;
+    $("#mQty", m).textContent = qty;
+  };
+  m.onchange = refresh;
+  m.onclick = e => {
+    const q = e.target.closest("[data-q]");
+    if (q) { qty = Math.max(1, Math.min(20, qty + +q.dataset.q)); refresh(); }
+    if (e.target.closest("#mAdd")) {
+      const clean = Object.fromEntries(Object.entries(sel).map(([k,v]) => [k,[...v]]));
+      addToCart(id, clean, qty); closeLayers(); toast(`${qty > 1 ? qty+" × " : ""}${item.name} ajouté au panier`);
+    }
+  };
+  refresh(); openLayer(m);
+}
+
+/* ═════════════════ Tiroir panier / commande ═════════════════ */
+let step = "cart";            // cart → checkout → done
+let form = store.get("momo:customer", {name:"", phone:""});
+let chosenSlot = null, lastOrder = null;
+
+function openCart(){ step = cart.length ? (step === "done" ? "cart" : step) : "cart"; renderDrawer(); openLayer($("#drawer")); }
+
+function renderDrawer(){
+  const body = $("#dBody"), foot = $("#dFoot"), title = $("#drawerTitle");
+  if (step === "done" && lastOrder) {
+    title.textContent = "Merci !";
+    body.innerHTML = `<div class="done">
+      <div class="big">🎉</div>
+      <h3>Commande envoyée</h3>
+      <p>Présentez ce numéro au comptoir :</p>
+      <div class="order-no">${esc(lastOrder.no)}</div>
+      <p>Retrait <b>${esc(lastOrder.when.toLowerCase())}</b><br>Total à régler sur place : <b>${eur(lastOrder.total)}</b></p>
+      <p style="margin-top:14px;font-size:13px">Si le message ne s'est pas ouvert, appelez-nous au <a href="tel:${RESTO.phone.replace(/\s/g,"")}">${esc(RESTO.phone)}</a>.</p>
+    </div>`;
+    foot.innerHTML = `<button class="btn primary block" data-close>Retour au site</button>`;
+    return;
+  }
+  if (!cart.length) {
+    step = "cart"; title.textContent = "Votre panier";
+    body.innerHTML = `<div class="empty"><div>🛍️</div><h3>Panier vide</h3><p>Ajoutez une pizza ou un kebab pour commencer.</p></div>`;
+    foot.innerHTML = `<button class="btn primary block" data-close data-goto="menu">Voir la carte</button>`;
+    return;
+  }
+  if (step === "cart") {
+    title.textContent = "Votre panier";
+    body.innerHTML = `<div class="badge-takeaway">🛍️ Commande à emporter — paiement au retrait</div>` +
+      cart.map((l,i) => { const it = byId[l.id], c = catOf(it.cat); return `
+      <div class="line">
+        <div class="thumb" style="background:${c.bg}" aria-hidden="true">${it.emoji}</div>
+        <div class="line-main"><b>${esc(it.name)}</b><small>${esc(lineDesc(it, l.sel))}</small></div>
+        <div class="line-side"><span class="p">${eur(unitPrice(it, l.sel)*l.qty)}</span>
+          <div class="qty"><button data-line="${i}" data-d="-1" aria-label="Retirer un ${esc(it.name)}">${l.qty === 1 ? "🗑" : "−"}</button><span>${l.qty}</span><button data-line="${i}" data-d="1" aria-label="Ajouter un ${esc(it.name)}">+</button></div></div>
+      </div>`; }).join("");
+    foot.innerHTML = `<div class="total"><span>Total</span><b>${eur(cartTotal())}</b></div>
+      <button class="btn primary block" data-step="checkout">Choisir l'heure de retrait →</button>`;
+    return;
+  }
+  // checkout
+  title.textContent = "Retrait";
+  const sl = slots(), open = status().open;
+  if (!sl.find(s => s.key === chosenSlot)) chosenSlot = sl[0]?.key ?? null;
+  body.innerHTML = `
+    <button class="back" data-step="cart">← Modifier le panier</button>
+    ${!open ? `<div class="notice">Nous sommes fermés pour le moment : vous pouvez précommander pour le prochain service.</div>` : ""}
+    <div class="field"><span class="lbl">Heure de retrait · ${esc(sl[0]?.day || "")}</span>
+      ${sl.length ? `<div class="slots" role="radiogroup" aria-label="Heure de retrait">${sl.map((s,i) => `<button class="slot${s.key===chosenSlot?" on":""}" role="radio" aria-checked="${s.key===chosenSlot}" data-slot="${s.key}">${i===0 && open ? "Au plus tôt" : s.time}<small>${i===0 && open ? s.time : s.day}</small></button>`).join("")}</div>`
+        : `<div class="notice">Aucun créneau disponible pour l'instant. Appelez-nous au ${esc(RESTO.phone)}.</div>`}
+    </div>
+    <div class="field" id="fName"><label for="cName">Prénom</label><input id="cName" autocomplete="given-name" maxlength="40" value="${esc(form.name)}" placeholder="Pour vous appeler au comptoir"><span class="err">Indiquez votre prénom.</span></div>
+    <div class="field" id="fPhone"><label for="cPhone">Téléphone</label><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" value="${esc(form.phone)}" placeholder="06 12 34 56 78"><span class="err">Numéro invalide (10 chiffres).</span></div>
+    <div class="field"><label for="cNote">Remarque <span style="color:var(--muted);font-weight:600">(facultatif)</span></label><textarea id="cNote" maxlength="200" placeholder="Allergie, bien cuit, sans oignon…"></textarea></div>
+    <div class="recap">${cart.map(l => `<div><span>${l.qty} × ${esc(byId[l.id].name)}</span><span>${eur(unitPrice(byId[l.id], l.sel)*l.qty)}</span></div>`).join("")}</div>`;
+  foot.innerHTML = `<div class="total"><span>À payer au retrait</span><b>${eur(cartTotal())}</b></div>
+    <div class="btn-row">
+      <button class="btn wa block" data-send="wa" ${sl.length ? "" : "disabled"}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
+        Envoyer la commande par WhatsApp</button>
+      <button class="btn ghost block" data-send="sms" ${sl.length ? "" : "disabled"}>Envoyer par SMS</button>
+    </div>`;
+  body.oninput = e => {
+    if (e.target.id === "cName") { form.name = e.target.value; $("#fName").classList.remove("bad"); }
+    if (e.target.id === "cPhone") { form.phone = e.target.value; $("#fPhone").classList.remove("bad"); }
+  };
+}
+
+function buildOrder(){
+  const s = slots().find(x => x.key === chosenSlot);
+  const name = form.name.trim(), digits = form.phone.replace(/[^\d+]/g,"");
+  let ok = true;
+  if (!name) { $("#fName").classList.add("bad"); ok = false; }
+  if (digits.replace(/\D/g,"").length < 10) { $("#fPhone").classList.add("bad"); ok = false; }
+  if (!s) { toast("Choisissez une heure de retrait"); ok = false; }
+  if (!ok) { ($("#fName.bad input") || $("#fPhone.bad input"))?.focus(); return null; }
+  const isFirstNow = status().open && slots()[0]?.key === s.key;
+  const no = "M-" + String(Math.floor(1000 + Math.random()*9000));
+  const when = `${s.day} à ${s.time.replace(":","h")}${isFirstNow ? " (au plus tôt)" : ""}`;
+  const note = $("#cNote").value.trim();
+  const lines = cart.map(l => { const it = byId[l.id], d = lineDesc(it, l.sel);
+    return `• ${l.qty} × ${it.name}${d ? ` (${d})` : ""} — ${eur(unitPrice(it, l.sel)*l.qty)}`; });
+  const text = [
+    `🛍️ COMMANDE À EMPORTER — ${RESTO.name}`,
+    `N° ${no}`,
+    `Retrait : ${when}`,
+    `Client : ${name} — ${form.phone.trim()}`,
+    "",
+    ...lines,
+    "",
+    `TOTAL : ${eur(cartTotal())} (paiement sur place)`,
+    ...(note ? [`Remarque : ${note}`] : [])
+  ].join("\n");
+  store.set("momo:customer", {name, phone: form.phone.trim()});
+  return {no, when, total: cartTotal(), text};
+}
+
+function send(via){
+  const o = buildOrder(); if (!o) return;
+  const url = via === "wa"
+    ? `https://wa.me/${RESTO.orderTo}?text=${encodeURIComponent(o.text)}`
+    : `sms:+${RESTO.orderTo}${/iPhone|iPad|Mac/.test(navigator.userAgent) ? "&" : "?"}body=${encodeURIComponent(o.text)}`;
+  if (via === "sms") location.href = url;
+  else { const w = window.open(url, "_blank"); if (w) w.opener = null; else location.href = url; }
+  lastOrder = o; cart = []; saveCart(); step = "done"; renderDrawer(); renderCartBadges();
+}
+
+/* ═════════════════ Événements ═════════════════ */
+document.addEventListener("click", e => {
+  const t = e.target;
+  const card = t.closest("[data-item]"); if (card) return openItem(card.dataset.item);
+  const chip = t.closest("[data-cat]"); if (chip) { $("#cat-" + chip.dataset.cat).scrollIntoView({behavior:"smooth", block:"start"}); return; }
+  if (t.closest("#cartBtn, #mbarBtn")) return openCart();
+  if (t.closest("[data-close]") || t === $("#veil")) {
+    const go = t.closest("[data-goto]")?.dataset.goto; if (step === "done") step = "cart";
+    closeLayers(); if (go) $("#" + go).scrollIntoView({behavior:"smooth"}); return;
+  }
+  const ln = t.closest("[data-line]");
+  if (ln) { const l = cart[+ln.dataset.line]; l.qty += +ln.dataset.d; if (l.qty <= 0) cart.splice(+ln.dataset.line, 1); saveCart(); renderDrawer(); renderCartBadges(); return; }
+  const st = t.closest("[data-step]"); if (st) { step = st.dataset.step; renderDrawer(); $("#dBody").scrollTop = 0; return; }
+  const sl = t.closest("[data-slot]");
+  if (sl) { chosenSlot = sl.dataset.slot; $$(".slot").forEach(b => { const on = b === sl; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); return; }
+  const sd = t.closest("[data-send]"); if (sd) return send(sd.dataset.send);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#veil").classList.contains("show")) closeLayers();
+  if (e.key === "Tab") {           // garder le focus dans le calque ouvert
+    const layer = $(".modal.show, .drawer.show"); if (!layer) return;
+    const f = $$("button:not([disabled]), input:not([disabled]), textarea, a[href]", layer);
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); }
+  }
+});
+addEventListener("scroll", () => $("#top").classList.toggle("scrolled", scrollY > 10), {passive:true});
+
+// Catégorie active selon le défilement
+const spy = new IntersectionObserver(entries => {
+  for (const en of entries) if (en.isIntersecting) {
+    const id = en.target.id.slice(4);
+    $$(".chip").forEach(c => { const on = c.dataset.cat === id; c.classList.toggle("on", on); if (on) { const sc = c.parentElement; sc.scrollTo({left: c.offsetLeft - sc.clientWidth/2 + c.clientWidth/2, behavior:"smooth"}); } });
+  }
+}, {rootMargin:"-140px 0px -60% 0px"});
+
+/* ═════════════════ Démarrage ═════════════════ */
+renderMenu(); renderInfos(); renderStatus(); renderCartBadges();
+$$(".cat-sec").forEach(s => spy.observe(s));
+setInterval(renderStatus, 60000);
+</script>
+</body>
+</html>
