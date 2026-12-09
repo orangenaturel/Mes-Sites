@@ -226,7 +226,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .group-h small{font-size:11.5px;font-weight:800;color:var(--muted);background:var(--bg-2);padding:3px 9px;border-radius:999px}
 .opts{display:grid;gap:8px}
 .opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;transition:box-shadow .15s,background .15s}
-.opt:has(input:checked){box-shadow:inset 0 0 0 2px var(--accent);background:#fff8f5}
+.opt.on{box-shadow:inset 0 0 0 2px var(--accent);background:#fff8f5}
 .opt input{accent-color:var(--accent);width:18px;height:18px;flex:none}
 .opt span{flex:1;font-weight:700;font-size:14.5px}
 .opt em{font-style:normal;font-size:13px;color:var(--muted);font-weight:700}
@@ -259,7 +259,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="wrap nav">
     <a class="logo" href="#accueil" aria-label="Chez Momo, accueil">
       <span class="logo-mark" aria-hidden="true">🍕</span>
-      <span><b>Chez Momo</b><small>Pizza &amp; Kebab</small></span>
+      <span><b>Chez Momo</b><small>Resto rapide · Halal</small></span>
     </a>
     <nav class="nav-links" aria-label="Navigation principale">
       <a href="#menu">La carte</a>
@@ -278,7 +278,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div>
         <span class="pill"><i class="dot" id="statusDot"></i><span id="statusText">…</span></span>
         <h1>Pizza &amp; kebab,<br>faits <em>minute</em>.</h1>
-        <p class="lead">Pâte maison, viande grillée à la broche, sauces généreuses. Commandez en ligne, on prépare, vous passez récupérer — tout chaud.</p>
+        <p class="lead">Pain fait maison, kebabs, tacos, pizzas et assiettes généreuses. Commandez en ligne, on prépare, vous passez récupérer — tout chaud.</p>
         <div class="hero-cta">
           <a class="btn primary" href="#menu">Commander à emporter
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -307,7 +307,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </section>
 
   <div class="wrap steps">
-    <div class="step"><div class="step-n">1</div><div><h3>Composez</h3><p>Choisissez vos pizzas, kebabs, tacos et menus, avec vos sauces préférées.</p></div></div>
+    <div class="step"><div class="step-n">1</div><div><h3>Composez</h3><p>Kebabs, tacos, pizzas, assiettes… avec votre viande et vos sauces préférées.</p></div></div>
     <div class="step"><div class="step-n">2</div><div><h3>Choisissez l'heure</h3><p>Indiquez quand vous passez. On lance la préparation pour que tout soit prêt pile à l'heure.</p></div></div>
     <div class="step"><div class="step-n">3</div><div><h3>Récupérez &amp; payez</h3><p>Passez au comptoir, donnez votre numéro de commande et réglez sur place.</p></div></div>
   </div>
@@ -316,7 +316,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="wrap">
       <div class="sec-head">
         <div><div class="eyebrow">La carte</div><h2>Qu'est-ce qui vous fait envie&nbsp;?</h2></div>
-        <p>Touchez un plat pour choisir la taille, la viande ou les sauces, puis ajoutez-le au panier.</p>
+        <p>Touchez un plat pour choisir la viande, les sauces ou la formule, puis ajoutez-le au panier.</p>
       </div>
       <div class="cats"><div class="cats-scroll" id="cats" role="tablist" aria-label="Catégories"></div></div>
       <div id="menuList"></div>
@@ -391,72 +391,72 @@ const RESTO = {
   }
 };
 
-/* Groupes d'options réutilisables */
-const SAUCES = ["Blanche","Algérienne","Samouraï","Harissa","Andalouse","Biggy","Barbecue","Ketchup","Mayonnaise"].map(n => ({n, p:0}));
+/* Groupes d'options réutilisables (d'après la carte du restaurant) */
+const MEATS = ["Kebab","Poulet tandoori","Poulet pané","Végétarien","Berliner","Kefta"].map(n => ({n, p:0}));
+const PMEATS = ["Kebab","Poulet tikka","Kefta","Poulet pané","Berliner"].map(n => ({n, p:0}));
+const SAUCES = ["Sauce blanche","Samouraï","Harissa","Barbecue","Ketchup","Mayonnaise","Moutarde","Bleu","Champignon"].map(n => ({n, p:0}))
+  .concat({n:"Sans sauce", p:0, x:true});
+const SODAS = ["Coca-Cola","Fanta","Sprite","Au choix au comptoir"].map(n => ({n, p:0}));
+const MENU_V = "Menu : frites + boisson 33 cl";
 const OPTS = {
-  size:   {label:"Taille", type:"one", choices:[{n:"Junior 26 cm",p:0},{n:"Senior 33 cm",p:3},{n:"Méga 40 cm",p:7}]},
-  crust:  {label:"Pâte", type:"one", choices:[{n:"Classique",p:0},{n:"Fine",p:0},{n:"Bords farcis fromage",p:2}]},
-  extra:  {label:"Suppléments", type:"many", max:4, choices:[{n:"Mozzarella",p:1.5},{n:"Chèvre",p:1.5},{n:"Champignons",p:1},{n:"Œuf",p:1},{n:"Merguez",p:2},{n:"Poulet",p:2}]},
-  bread:  {label:"Pain", type:"one", choices:[{n:"Pain maison",p:0},{n:"Galette",p:0},{n:"Assiette (sans pain)",p:2}]},
-  meat:   {label:"Viande", type:"one", choices:[{n:"Kebab (veau-dinde)",p:0},{n:"Poulet mariné",p:0},{n:"Mixte",p:0},{n:"Steak haché",p:0.5}]},
-  tmeat:  {label:"Viande", type:"many", max:2, min:1, hint:"1 à 2", choices:[{n:"Kebab",p:0},{n:"Poulet",p:0},{n:"Cordon bleu",p:0},{n:"Nuggets",p:0},{n:"Merguez",p:0},{n:"Steak haché",p:0}]},
-  tsize:  {label:"Taille", type:"one", choices:[{n:"M · 1 viande",p:0},{n:"L · 2 viandes",p:2},{n:"XL · 3 viandes",p:5}]},
-  sauce:  {label:"Sauces", type:"many", max:2, min:1, hint:"1 à 2", choices:SAUCES},
-  crudit: {label:"Crudités", type:"many", max:4, hint:"au choix", choices:[{n:"Salade",p:0},{n:"Tomate",p:0},{n:"Oignon",p:0},{n:"Sans crudités",p:0}]},
-  menu:   {label:"Formule", type:"one", choices:[{n:"Seul",p:0},{n:"Menu : frites + boisson 33 cl",p:2.5}]},
-  drink:  {label:"Parfum", type:"one", choices:["Coca-Cola","Coca Zéro","Fanta","Oasis tropical","Ice Tea","Eau minérale"].map(n => ({n,p:0}))}
+  size:    {label:"Taille", type:"one", choices:[{n:"Médium 26 cm",p:0},{n:"Large 33 cm",p:2}]},
+  meat:    {label:"Viande", type:"one", choices:MEATS},
+  meat2:   {label:"Viandes", type:"many", min:2, max:2, hint:"2 au choix", choices:MEATS},
+  pmeat2:  {label:"Viandes", type:"many", min:2, max:2, hint:"2 au choix", choices:PMEATS},
+  pmeat3:  {label:"Viandes", type:"many", min:3, max:3, hint:"3 au choix", choices:PMEATS},
+  sauce:   {label:"Sauces", type:"many", min:1, max:2, hint:"1 à 2", choices:SAUCES},
+  formula: {label:"Formule", type:"one", choices:[{n:"Sans frites",p:0},{n:"Avec frites",p:1},{n:MENU_V,p:2}]},
+  mdrink:  {label:"Boisson du menu", type:"one", when:{g:"formula", v:MENU_V}, choices:SODAS},
+  fdrink:  {label:"Boisson 33 cl", type:"one", choices:SODAS},
+  can:     {label:"Boisson", type:"one", choices:SODAS},
+  hot:     {label:"Boisson chaude", type:"one", choices:[{n:"Café",p:0},{n:"Thé",p:0}]}
 };
 
 /* La carte */
 const CATS = [
-  {id:"pizzas",  name:"Pizzas",    emoji:"🍕", note:"Junior · Senior · Méga", bg:"var(--accent-soft)"},
-  {id:"kebabs",  name:"Kebabs & sandwichs", emoji:"🥙", note:"Frites maison incluses", bg:"var(--butter-soft)"},
-  {id:"tacos",   name:"Tacos",     emoji:"🌯", note:"Sauce fromagère maison", bg:"var(--rose-soft)"},
-  {id:"plates",  name:"Assiettes", emoji:"🍽️", note:"Servies avec frites et salade", bg:"var(--sage-soft)"},
-  {id:"sides",   name:"À côté",    emoji:"🍟", note:"", bg:"var(--butter-soft)"},
+  {id:"formules",name:"Formules",  emoji:"⭐", note:"Frites + boisson 33 cl compris", bg:"var(--butter-soft)"},
+  {id:"kebabs",  name:"Sandwichs & kebabs", emoji:"🥙", note:"Pain fait maison", bg:"var(--accent-soft)"},
+  {id:"tacos",   name:"Tacos",     emoji:"🌯", note:"Sans frites, avec frites ou en menu", bg:"var(--rose-soft)"},
+  {id:"pizzas",  name:"Pizzas",    emoji:"🍕", note:"Médium 26 cm · Large 33 cm", bg:"var(--accent-soft)"},
+  {id:"plates",  name:"Assiettes", emoji:"🍽️", note:"Servies avec riz, salade, frites et pain maison", bg:"var(--sage-soft)"},
+  {id:"sides",   name:"Frites & salades", emoji:"🥗", note:"", bg:"var(--sage-soft)"},
   {id:"desserts",name:"Desserts",  emoji:"🍰", note:"", bg:"var(--rose-soft)"},
   {id:"drinks",  name:"Boissons",  emoji:"🥤", note:"", bg:"var(--sky-soft)"}
 ];
-const PIZZA = ["size","crust","extra"], KEBAB = ["bread","meat","crudit","sauce","menu"];
+const SANDW = ["meat","sauce","formula","mdrink"];
 const MENU = [
-  {id:"marg",   cat:"pizzas", name:"Margherita", desc:"Sauce tomate, mozzarella, origan, basilic frais.", price:8.5, emoji:"🍅", tags:["veg"], opts:PIZZA},
-  {id:"reine",  cat:"pizzas", name:"Reine", desc:"Sauce tomate, mozzarella, jambon de dinde, champignons frais.", price:10, emoji:"🍄", opts:PIZZA},
-  {id:"4from",  cat:"pizzas", name:"4 Fromages", desc:"Crème fraîche, mozzarella, chèvre, emmental, gorgonzola.", price:11, emoji:"🧀", tags:["veg"], opts:PIZZA},
-  {id:"orient", cat:"pizzas", name:"Orientale", desc:"Sauce tomate, mozzarella, merguez, poivrons, oignons, œuf.", price:11, emoji:"🌶️", tags:["hot"], opts:PIZZA},
-  {id:"pkebab", cat:"pizzas", name:"Pizza Kebab", desc:"Base crème, mozzarella, viande kebab, oignons, sauce blanche.", price:11.5, emoji:"🥙", tags:["new"], opts:PIZZA},
-  {id:"chick",  cat:"pizzas", name:"Chicken BBQ", desc:"Sauce barbecue, mozzarella, poulet mariné, oignons rouges, poivrons.", price:11.5, emoji:"🍗", opts:PIZZA},
-  {id:"vege",   cat:"pizzas", name:"Végétarienne", desc:"Sauce tomate, mozzarella, poivrons, champignons, olives, artichauts.", price:10, emoji:"🫑", tags:["veg"], opts:PIZZA},
-  {id:"momo",   cat:"pizzas", name:"La Momo", desc:"La signature : crème, mozzarella, poulet, viande kebab, pommes de terre, sauce samouraï.", price:12.5, emoji:"⭐", tags:["hot","new"], opts:PIZZA},
+  {id:"fsand",  cat:"formules", name:"Formule sandwich au choix", desc:"Sandwich pain maison, viande au choix, frites et boisson 33 cl.", price:10, emoji:"🥙", tags:["home"], opts:["meat","sauce","fdrink"]},
+  {id:"fberl",  cat:"formules", name:"Menu kebab berlinois", desc:"Kebab berlinois, frites et boisson 33 cl.", price:12, emoji:"🥖", tags:["home"], opts:["meat","sauce","fdrink"]},
 
-  {id:"kebab",  cat:"kebabs", name:"Kebab classique", desc:"Viande grillée à la broche, crudités, sauce au choix, frites.", price:7.5, emoji:"🥙", opts:KEBAB},
-  {id:"kebabxl",cat:"kebabs", name:"Kebab XL", desc:"Double viande pour les grosses faims, crudités, sauce, frites.", price:9.5, emoji:"💪", opts:KEBAB},
-  {id:"durum",  cat:"kebabs", name:"Dürüm", desc:"Galette roulée, viande, crudités, sauce, servi avec frites.", price:8, emoji:"🌯", opts:["meat","crudit","sauce","menu"]},
-  {id:"americ", cat:"kebabs", name:"Américain", desc:"Baguette, 2 steaks hachés, cheddar, crudités, frites dans le pain.", price:8, emoji:"🍔", opts:["crudit","sauce","menu"]},
-  {id:"falafel",cat:"kebabs", name:"Falafel", desc:"Falafels maison, houmous, crudités, sauce blanche, frites.", price:7.5, emoji:"🧆", tags:["veg"], opts:["bread","crudit","sauce","menu"]},
+  {id:"painm",  cat:"kebabs", name:"Pain maison", desc:"Notre pain fait maison garni de la viande de votre choix et de vos sauces.", price:8, emoji:"🥙", tags:["home"], opts:SANDW},
+  {id:"naan",   cat:"kebabs", name:"Naan fromage", desc:"Pain naan fourré au fromage, garni de la viande de votre choix.", price:9, emoji:"🧀", opts:SANDW},
+  {id:"berl",   cat:"kebabs", name:"Kebab berlinois", desc:"Le kebab à la berlinoise, dans notre pain maison.", price:10, emoji:"🥖", tags:["home"], opts:SANDW},
 
-  {id:"tacos",  cat:"tacos", name:"Tacos", desc:"Galette grillée, frites, sauce fromagère maison et viandes au choix.", price:7.5, emoji:"🌯", opts:["tsize","tmeat","sauce","menu"]},
-  {id:"tacosgr",cat:"tacos", name:"Tacos gratiné", desc:"Notre tacos, gratiné au four sous une couche de cheddar fondant.", price:9, emoji:"🧀", tags:["new"], opts:["tsize","tmeat","sauce","menu"]},
+  {id:"tacos1", cat:"tacos", name:"Tacos 1 viande", desc:"Galette grillée, viande au choix et sauces.", price:8, emoji:"🌯", opts:SANDW},
+  {id:"tacos2", cat:"tacos", name:"Tacos 2 viandes", desc:"Pour les grosses faims : deux viandes au choix et sauces.", price:11, emoji:"🌯", opts:["meat2","sauce","formula","mdrink"]},
 
-  {id:"akebab", cat:"plates", name:"Assiette kebab", desc:"Viande kebab, frites, salade, tomates, oignons, pain, 2 sauces.", price:11.5, emoji:"🍽️", opts:["meat","sauce"]},
-  {id:"amixte", cat:"plates", name:"Assiette mixte", desc:"Kebab + brochette de poulet, frites, salade, pain, 2 sauces.", price:13, emoji:"🍢", opts:["sauce"]},
-  {id:"aenf",   cat:"plates", name:"Menu enfant", desc:"Nuggets ou mini-kebab, petite frite, Capri-Sun et surprise.", price:6.5, emoji:"🧒", opts:[]},
+  {id:"p4f",    cat:"pizzas", name:"4 Fromages", desc:"Chèvre, bleu, mozzarella, olives, cantal.", price:10, emoji:"🧀", tags:["veg"], opts:["size"]},
+  {id:"pwest",  cat:"pizzas", name:"Western", desc:"Viande hachée, œuf, oignons, poivrons, olives.", price:10, emoji:"🤠", opts:["size"]},
+  {id:"ptikka", cat:"pizzas", name:"Poulet Tikka", desc:"Poulet mariné, oignons, poivrons, olives.", price:10, emoji:"🍗", opts:["size"]},
+  {id:"psaum",  cat:"pizzas", name:"Saumon", desc:"Saumon fumé, oignons, olives, pommes de terre.", price:10, emoji:"🐟", opts:["size"]},
 
-  {id:"frites", cat:"sides", name:"Frites maison", desc:"Grande portion, croustillantes, salées comme il faut.", price:3, emoji:"🍟", tags:["veg"], opts:[]},
-  {id:"fritesc",cat:"sides", name:"Frites cheddar", desc:"Frites nappées de cheddar fondu et oignons frits.", price:4.5, emoji:"🧀", tags:["veg"], opts:[]},
-  {id:"nugg",   cat:"sides", name:"Nuggets × 6", desc:"Poulet pané croustillant, une sauce au choix.", price:4.5, emoji:"🍗", opts:[]},
-  {id:"wings",  cat:"sides", name:"Wings épicées × 6", desc:"Ailes de poulet marinées et grillées.", price:5.5, emoji:"🔥", tags:["hot"], opts:[]},
-  {id:"salade", cat:"sides", name:"Salade fraîcheur", desc:"Salade, tomates, concombre, maïs, feta, vinaigrette.", price:6, emoji:"🥗", tags:["veg"], opts:[]},
+  {id:"akebab", cat:"plates", name:"Assiette kebab", desc:"Viande kebab, riz, salade, frites, pain maison.", price:14, emoji:"🍽️", opts:["sauce"]},
+  {id:"atikka", cat:"plates", name:"Assiette poulet tikka", desc:"Poulet tikka, riz, salade, frites, pain maison.", price:14, emoji:"🍗", opts:["sauce"]},
+  {id:"akefta", cat:"plates", name:"Assiette kefta", desc:"Kefta, riz, salade, frites, pain maison.", price:14, emoji:"🍢", opts:["sauce"]},
+  {id:"amix1",  cat:"plates", name:"Mixte formule 1", desc:"2 viandes au choix, riz, salade, frites, pain maison.", price:15, emoji:"🍱", opts:["pmeat2","sauce"]},
+  {id:"amix2",  cat:"plates", name:"Mixte formule 2", desc:"3 viandes au choix + boisson 33 cl, riz, salade, frites, pain maison.", price:17, emoji:"👑", opts:["pmeat3","sauce","fdrink"]},
 
-  {id:"tiram",  cat:"desserts", name:"Tiramisu maison", desc:"Le classique, mascarpone et café, fait chaque matin.", price:3.5, emoji:"☕", tags:["veg"], opts:[]},
-  {id:"fondant",cat:"desserts", name:"Fondant chocolat", desc:"Cœur coulant, à réchauffer 15 secondes.", price:3.5, emoji:"🍫", tags:["veg"], opts:[]},
-  {id:"baklava",cat:"desserts", name:"Baklavas × 3", desc:"Pistache, miel et pâte feuilletée.", price:3, emoji:"🍯", tags:["veg"], opts:[]},
-  {id:"pnutella",cat:"desserts",name:"Pizza Nutella", desc:"Petite pizza sucrée, Nutella et banane.", price:6, emoji:"🍌", tags:["veg"], opts:[]},
+  {id:"frites", cat:"sides", name:"Petite barquette de frites", desc:"Frites dorées et croustillantes.", price:3, emoji:"🍟", tags:["veg"], opts:[]},
+  {id:"spoul",  cat:"sides", name:"Salade poulet", desc:"Salade composée au poulet.", price:8, emoji:"🥗", opts:[]},
+  {id:"ssaum",  cat:"sides", name:"Salade saumon", desc:"Salade composée au saumon.", price:8, emoji:"🐟", opts:[]},
 
-  {id:"can",    cat:"drinks", name:"Canette 33 cl", desc:"Bien fraîche.", price:1.8, emoji:"🥫", opts:["drink"]},
-  {id:"bottle", cat:"drinks", name:"Bouteille 1,5 L", desc:"Pour partager avec la pizza.", price:3.5, emoji:"🍾", opts:["drink"]},
-  {id:"ayran",  cat:"drinks", name:"Ayran", desc:"Boisson lactée salée, parfaite avec un kebab.", price:2, emoji:"🥛", opts:[]}
+  {id:"tiram",  cat:"desserts", name:"Tiramisu", desc:"Le classique italien, mascarpone et café.", price:3, emoji:"🍰", tags:["veg"], opts:[]},
+
+  {id:"canette",cat:"drinks", name:"Canette 33 cl", desc:"Bien fraîche.", price:2, emoji:"🥫", opts:["can"]},
+  {id:"bottle", cat:"drinks", name:"Bouteille 1,5 L", desc:"Pour partager.", price:3, emoji:"🍾", opts:["can"]},
+  {id:"hot",    cat:"drinks", name:"Café / Thé", desc:"Café ou thé chaud.", price:1.5, emoji:"☕", opts:["hot"]}
 ];
-const TAGS = {veg:["veg","Végé"], hot:["hot","Épicé"], new:["new","Nouveau"]};
+const TAGS = {veg:["veg","Végé"], hot:["hot","Épicé"], new:["new","Nouveau"], home:["new","Pain maison"]};
 const DAYS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
 
 /* ═════════════════ Utilitaires ═════════════════ */
@@ -504,8 +504,8 @@ function slots(d = new Date()){
 }
 
 /* ═════════════════ Panier ═════════════════ */
-let cart = store.get("momo:cart", []).filter(l => byId[l.id] && l.qty > 0);
-const saveCart = () => store.set("momo:cart", cart);
+let cart = store.get("momo:cart:v2", []).filter(l => byId[l.id] && l.qty > 0);
+const saveCart = () => store.set("momo:cart:v2", cart);
 function unitPrice(item, sel){
   let p = item.price;
   for (const g of item.opts) for (const n of (sel[g] || [])) { const c = OPTS[g].choices.find(c => c.n === n); if (c) p += c.p; }
@@ -593,7 +593,7 @@ function openItem(id){
       <button class="x" data-close aria-label="Fermer" style="align-self:flex-start">✕</button>
     </div>
     <div class="m-body">${item.opts.map(g => { const o = OPTS[g]; return `
-      <fieldset class="group" style="border:0"><legend class="sr">${esc(o.label)}</legend>
+      <fieldset class="group" data-g="${g}" style="border:0"><legend class="sr">${esc(o.label)}</legend>
         <div class="group-h"><b>${esc(o.label)}</b><small>${o.type === "one" ? "1 choix" : o.hint || `jusqu'à ${o.max}`}${o.min ? " · obligatoire" : ""}</small></div>
         <div class="opts">${o.choices.map((c,i) => `
           <label class="opt"><input type="${o.type === "one" ? "radio" : "checkbox"}" name="${g}" value="${esc(c.n)}" ${o.type === "one" && i === 0 ? "checked" : ""}>
@@ -608,19 +608,29 @@ function openItem(id){
     for (const g of item.opts){
       const o = OPTS[g], boxes = $$(`input[name="${g}"]`, m);
       sel[g] = boxes.filter(b => b.checked).map(b => b.value);
+      boxes.forEach(b => b.closest(".opt").classList.toggle("on", b.checked));
       if (o.type === "many" && o.max) boxes.forEach(b => { const off = !b.checked && sel[g].length >= o.max; b.disabled = off; b.closest(".opt").classList.toggle("dis", off); });
     }
-    // « Sans crudités » est exclusif
-    if (sel.crudit?.includes("Sans crudités") && sel.crudit.length > 1) {
-      $$('input[name="crudit"]', m).forEach(b => { if (b.value !== "Sans crudités") b.checked = false; }); return refresh();
+    // Groupes conditionnels (ex. boisson du menu)
+    for (const g of item.opts){
+      const w = OPTS[g].when; if (!w) continue;
+      const vis = (sel[w.g] || []).includes(w.v);
+      $(`[data-g="${g}"]`, m).hidden = !vis; if (!vis) sel[g] = [];
     }
-    const missing = item.opts.find(g => OPTS[g].min && sel[g].length < OPTS[g].min);
+    const missing = item.opts.find(g => !$(`[data-g="${g}"]`, m).hidden && sel[g].length < (OPTS[g].min || (OPTS[g].type === "one" ? 1 : 0)));
     const btn = $("#mAdd", m);
     btn.disabled = !!missing;
     btn.innerHTML = missing ? `Choisissez : ${esc(OPTS[missing].label.toLowerCase())}` : `Ajouter · ${eur(unitPrice(item, sel)*qty)}`;
     $("#mQty", m).textContent = qty;
   };
-  m.onchange = refresh;
+  m.onchange = e => {
+    const b = e.target, o = OPTS[b.name];
+    if (o && b.type === "checkbox" && b.checked) {           // choix exclusif (« Sans sauce »)
+      const excl = n => o.choices.find(c => c.n === n)?.x;
+      $$(`input[name="${b.name}"]`, m).forEach(o2 => { if (o2 !== b && (excl(b.value) || excl(o2.value))) o2.checked = false; });
+    }
+    refresh();
+  };
   m.onclick = e => {
     const q = e.target.closest("[data-q]");
     if (q) { qty = Math.max(1, Math.min(20, qty + +q.dataset.q)); refresh(); }
