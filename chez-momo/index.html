@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Chez Momo — Pizza & Kebab à emporter</title>
-<meta name="description" content="Chez Momo, pizzas et kebabs faits minute. Commandez en ligne et récupérez votre commande sur place : 100 % à emporter.">
+<title>Chez Momo — Pizza & Kebab à emporter · Clermont-Ferrand</title>
+<meta name="description" content="Chez Momo, pizza &amp; kebab halal au 2 rue Niel à Clermont-Ferrand. Commandez en ligne et récupérez votre commande sur place : 100 % à emporter.">
 <meta name="theme-color" content="#fbf5ec">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍕</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -278,7 +278,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div>
         <span class="pill"><i class="dot" id="statusDot"></i><span id="statusText">…</span></span>
         <h1>Pizza &amp; kebab,<br>faits <em>minute</em>.</h1>
-        <p class="lead">Pain fait maison, kebabs, tacos, pizzas et assiettes généreuses. Commandez en ligne, on prépare, vous passez récupérer — tout chaud.</p>
+        <p class="lead">Pain et frites faits maison, kebabs, tacos, pizzas et assiettes généreuses. Commandez en ligne, on prépare, vous passez récupérer — tout chaud.</p>
         <div class="hero-cta">
           <a class="btn primary" href="#menu">Commander à emporter
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
@@ -373,21 +373,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 /* ═════════════════ CONFIGURATION DU RESTAURANT — à adapter ═════════════════ */
 const RESTO = {
   name: "Chez Momo",
-  address: "12 rue de la République, 75000 Paris",   // ← votre adresse
-  phone: "01 23 45 67 89",                          // ← affiché sur le site
-  orderTo: "33600000000",                           // ← numéro qui reçoit les commandes (format international, sans + ni espaces)
+  address: "2 rue Niel, 63000 Clermont-Ferrand",
+  phone: "04 63 22 47 92",
+  orderTo: "33600000000",                           // ← À REMPLACER : numéro WhatsApp/SMS du restaurant qui reçoit les commandes qui reçoit les commandes (format international, sans + ni espaces)
   prepMinutes: 20,                                  // délai minimum de préparation
   slotStep: 15,                                     // intervalle des créneaux (min)
   payments: ["Carte bancaire", "Espèces", "Tickets resto"],
   // Horaires : 0 = dimanche … 6 = samedi. [] = fermé.
   hours: {
-    1: [["11:30","14:30"],["18:00","23:00"]],
-    2: [["11:30","14:30"],["18:00","23:00"]],
-    3: [["11:30","14:30"],["18:00","23:00"]],
-    4: [["11:30","14:30"],["18:00","23:00"]],
-    5: [["11:30","14:30"],["18:00","23:30"]],
-    6: [["11:30","23:30"]],
-    0: [["18:00","23:00"]]
+    1: [["11:00","14:30"],["18:00","22:00"]],
+    2: [["11:00","14:30"],["18:00","22:00"]],
+    3: [["11:00","14:30"],["18:00","22:00"]],
+    4: [["11:00","14:30"],["18:00","22:00"]],
+    5: [["11:00","14:30"],["18:00","22:00"]],
+    6: [["11:00","14:30"],["18:00","22:00"]],
+    0: []
   }
 };
 
@@ -426,11 +426,11 @@ const CATS = [
 const SANDW = ["meat","sauce","formula","mdrink"];
 const MENU = [
   {id:"fsand",  cat:"formules", name:"Formule sandwich au choix", desc:"Sandwich pain maison, viande au choix, frites et boisson 33 cl.", price:10, emoji:"🥙", tags:["home"], opts:["meat","sauce","fdrink"]},
-  {id:"fberl",  cat:"formules", name:"Menu kebab berlinois", desc:"Kebab berlinois, frites et boisson 33 cl.", price:12, emoji:"🥖", tags:["home"], opts:["meat","sauce","fdrink"]},
+  {id:"fberl",  cat:"formules", name:"Menu kebab berlinois", desc:"Kebab berlinois (légumes grillés, fromage turc), frites et boisson 33 cl.", price:12, emoji:"🥖", tags:["home"], opts:["meat","sauce","fdrink"]},
 
   {id:"painm",  cat:"kebabs", name:"Pain maison", desc:"Notre pain fait maison garni de la viande de votre choix et de vos sauces.", price:8, emoji:"🥙", tags:["home"], opts:SANDW},
   {id:"naan",   cat:"kebabs", name:"Naan fromage", desc:"Pain naan fourré au fromage, garni de la viande de votre choix.", price:9, emoji:"🧀", opts:SANDW},
-  {id:"berl",   cat:"kebabs", name:"Kebab berlinois", desc:"Le kebab à la berlinoise, dans notre pain maison.", price:10, emoji:"🥖", tags:["home"], opts:SANDW},
+  {id:"berl",   cat:"kebabs", name:"Kebab berlinois", desc:"Crudités, légumes grillés (aubergines, poivrons, courgettes), choux blanc et rouge, fromage turc, sauce au choix.", price:10, emoji:"🥖", tags:["home"], opts:SANDW},
 
   {id:"tacos1", cat:"tacos", name:"Tacos 1 viande", desc:"Galette grillée, viande au choix et sauces.", price:8, emoji:"🌯", opts:SANDW},
   {id:"tacos2", cat:"tacos", name:"Tacos 2 viandes", desc:"Pour les grosses faims : deux viandes au choix et sauces.", price:11, emoji:"🌯", opts:["meat2","sauce","formula","mdrink"]},
