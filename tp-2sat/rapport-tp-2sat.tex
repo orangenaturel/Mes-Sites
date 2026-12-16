@@ -6,33 +6,24 @@
 \usepackage[margin=2.5cm,headheight=14pt]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
-\usepackage{booktabs}
 \usepackage{fancyhdr}
 \usepackage{listings}
-\usepackage{xcolor}
-\usepackage{enumitem}
 \usepackage{lastpage}
 
-% --- En-tête dans l'esprit du rapport de TP1 -------------------------------
-\usepackage{array}
-\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{TP noté -- 2-SAT}
+\fancyhead[L]{TP noté}
 \fancyfoot[C]{\thepage/\pageref{LastPage}}
-\renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{premiere}{\fancyhf{}%
   \fancyhead[L]{\textbf{Théorie des graphes}}%
   \fancyhead[R]{\textit{16 décembre 2026}}%
   \fancyfoot[C]{\thepage/\pageref{LastPage}}}
 
-\lstset{language=Python, basicstyle=\ttfamily\small, keywordstyle=\color{blue!60!black}\bfseries,
-  commentstyle=\color{gray}\itshape, stringstyle=\color{red!50!black}, frame=single,
-  breaklines=true, columns=fullflexible, literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1}
+\lstset{basicstyle=\ttfamily\small, frame=single, breaklines=true}
 
 \newcommand{\nonx}[1]{\overline{#1}}
 
-\title{TP noté -- Problème 2-SAT}
+\title{TP noté -- 2-SAT}
 \author{NOM Prénom}
 \date{16 décembre 2026}
 
@@ -40,145 +31,80 @@
 \maketitle
 \thispagestyle{premiere}
 
-\section*{\centering Partie 1 -- Questions théoriques}
+\section*{\centering Questions}
 
-\begin{enumerate}[label=\alph*.]
-\item \textbf{Combien de clauses différentes une formule 2-SAT à $n$ variables peut-elle contenir ?}
+\begin{enumerate}
+\item[a.] \textbf{Nombre maximum de clauses différentes pour $n$ variables}
 
-Une clause est un ensemble (non ordonné) de deux littéraux pris parmi les $2n$ littéraux
-$x_1,\dots,x_n,\nonx{x_1},\dots,\nonx{x_n}$. On distingue deux cas :
-\begin{itemize}
-  \item la clause porte sur \emph{une seule} variable $x_i$ : $(x_i\lor x_i)$,
-        $(\nonx{x_i}\lor\nonx{x_i})$, $(x_i\lor\nonx{x_i})$, soit $3$ clauses par variable ;
-  \item la clause porte sur \emph{deux} variables distinctes : $\binom{n}{2}$ choix de
-        variables et $4$ choix de signes.
-\end{itemize}
-\begin{align*}
-N(n) &= 3n + 4\binom{n}{2} = 3n + 2n(n-1) = 2n^2+n = n(2n+1)
-\end{align*}
-On retrouve le nombre de multi-ensembles de taille 2 parmi $2n$ éléments,
-$\binom{2n+1}{2} = n(2n+1)$. Ce résultat est vérifié par énumération pour $n\le 7$
-(test \texttt{test\_q1\_nombre\_clauses}).
-
-\item \textbf{Donner un exemple de formule non satisfiable.}
-
-L'exemple proposé dans le notebook,
-$F=(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)$,
-est en réalité \textbf{satisfiable} : il exprime $x_1\Leftrightarrow x_2$, vrai pour
-$x_1=x_2=\text{Vrai}$. Les tests le confirment. Deux exemples corrects :
+Quand la clause concerne une seule variable on a 3 cas possibles : $(x_i\lor x_i)$,
+$(\nonx{x_i}\lor\nonx{x_i})$ et $(x_i\lor\nonx{x_i})$. Quand elle concerne deux variables
+différentes, on choisit 2 variables parmi $n$ et on a 4 choix de signes. On a donc :
 \[
-F_1 = (x_1\lor x_1)\land(\nonx{x_1}\lor\nonx{x_1}),
-\qquad
-F_2 = (x_1\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(\nonx{x_1}\lor\nonx{x_2}).
+3n + 4\cdot\frac{n(n-1)}{2} = 3n + 2n^2 - 2n = 2n^2 + n = n(2n+1)
 \]
-$F_2$ contient les quatre clauses possibles sur $\{x_1,x_2\}$ : chacune des $4$ affectations
-en rend une fausse. Dans son graphe d'implication, $x_1\to x_2\to\nonx{x_1}\to\nonx{x_2}\to x_1$,
-donc $x_1$ et $\nonx{x_1}$ sont dans la même composante fortement connexe.
+
+\item[b.] \textbf{Exemple de formule non satisfiable}
+
+\[
+F = (x_1\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(\nonx{x_1}\lor\nonx{x_2})
+\]
+Chaque clause interdit une des 4 affectations possibles de $(x_1,x_2)$, donc aucune ne marche.
+
+Remarque : au départ on avait pris $(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)$, mais en
+testant on s'est rendu compte qu'elle est satisfiable (il suffit de prendre $x_1 = x_2$).
 \end{enumerate}
 
-\section*{\centering Partie 2 -- Implémentation}
+\section*{\centering Implémentation}
 
-\subsection*{Graphe d'implication}
-Chaque clause $(a\lor b)$ est équivalente à $\nonx{a}\Rightarrow b$ et à $\nonx{b}\Rightarrow a$.
-On construit un graphe orienté $G$ à $2n$ sommets (un par littéral) contenant ces $2m$ arcs.
-Par construction $G$ est \emph{antisymétrique par négation} : si $a\to b$ alors
-$\nonx{b}\to\nonx{a}$.
+On transforme chaque clause $(a\lor b)$ en deux implications $\nonx{a}\to b$ et
+$\nonx{b}\to a$, ce qui donne le graphe d'implication. Ensuite on calcule les composantes
+fortement connexes avec l'algorithme de Tarjan : la formule n'est pas satisfiable si une
+variable $x$ et $\nonx{x}$ sont dans la même composante.
+
+Pour trouver une affectation, on parcourt les composantes dans l'ordre où Tarjan les
+renvoie (les composantes \og puits \fg{} sortent en premier) et on met à Vrai la première
+de chaque paire $(C, \nonx{C})$ rencontrée.
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=.65\textwidth]{figures/graphe.pdf}
+\includegraphics[width=.6\textwidth]{figures/graphe.pdf}
 \caption{Graphe d'implication de
 $(x_1\lor x_2)\land(x_2\lor\nonx{x_3})\land(\nonx{x_2}\lor\nonx{x_4})\land(x_2\lor x_4)\land(x_4\lor x_1)$}
 \end{figure}
 
-\subsection*{Critère de satisfiabilité}
-\textbf{Théorème} (Aspvall, Plass, Tarjan, 1979). $F$ est satisfiable si et seulement si,
-pour toute variable $x$, $x$ et $\nonx{x}$ n'appartiennent pas à la même composante
-fortement connexe (CFC) de $G$.
-
-L'algorithme de Tarjan renvoie les CFC dans l'ordre topologique \emph{inverse} (les puits
-en premier). Pour chaque paire $(C,\nonx{C})$ on donne la valeur Vrai à celle rencontrée
-en premier : un littéral vrai n'implique donc jamais un littéral faux. Sur l'exemple
-ci-dessus, Tarjan renvoie
-\[
-\{x_1\},\ \{\nonx{x_4},x_2\},\ \{\nonx{x_3}\},\ \{\nonx{x_2},x_4\},\ \{\nonx{x_1}\},\ \{x_3\}
-\]
-d'où l'affectation $x_1=x_2=\text{Vrai}$, $x_3=x_4=\text{Faux}$, qui satisfait bien $F$.
-
-\subsection*{Corrections apportées au notebook}
-\begin{center}
-\begin{tabular}{L{3.9cm}L{10.2cm}}
-\toprule
-\textbf{Endroit} & \textbf{Problème et correction} \\
-\midrule
-\texttt{formula\_to\_graph} & \texttt{G.vertices().append(v)} n'existe pas en networkx
-  (\texttt{AttributeError}) $\to$ \texttt{G.add\_node(v)}. \\
-\texttt{parcours} & \texttt{G.neighbor\_out\_iterator} est une méthode SageMath
-  $\to$ \texttt{G.successors(v)}. De même \texttt{G.show()} n'existe pas. \\
-\texttt{valid\_formula} & Fonction vide $\to$ enchaîne construction du graphe et
-  \texttt{verifier\_2sat}. \\
-\texttt{\_\_main\_\_} & Si la formule est insatisfiable, \texttt{assignment} vaut
-  \texttt{None} et \texttt{evaluation\_function} plante $\to$ évaluation seulement si satisfiable. \\
-\texttt{tarjan} (récursif) & Limite de récursion Python (1000) dépassée pour une chaîne
-  d'implications de plus de $\approx 1000$ littéraux $\to$ limite relevée temporairement. \\
-Question 2 & Exemple satisfiable $\to$ remplacé par $F_1$ / $F_2$. \\
-\bottomrule
-\end{tabular}
-\end{center}
-La logique de \texttt{verifier\_2sat} (choix de la première CFC rencontrée) était, elle,
-correcte et a été conservée.
-
-\section*{\centering Partie 3 -- Tests}
-Les tests sont écrits avec \texttt{pytest} (fichier \texttt{test\_twosat.py}) :
-\begin{center}
-\begin{tabular}{lL{7.1cm}r}
-\toprule
-\textbf{Test} & \textbf{Ce qui est vérifié} & \textbf{Cas} \\
-\midrule
-\texttt{q1\_nombre\_clauses} & $N(n)=n(2n+1)$ par énumération, $n=1..7$ & 7 \\
-\texttt{q2\_*} & l'exemple du notebook est satisfiable ; $F_1$, $F_2$ ne le sont pas & 3 \\
-\texttt{string\_to\_formula}, \texttt{evaluation} & exemples des docstrings & 2 \\
-\texttt{graphe\_*} & arcs attendus ; symétrie $a\to b \Rightarrow \nonx{b}\to\nonx{a}$ & 2 \\
-\texttt{tarjan\_coherent\_avec\_networkx} & mêmes CFC que networkx & 50 \\
-\texttt{exemple\_notebook}, \texttt{variable\_absente} & affectation renvoyée valide & 2 \\
-\texttt{aleatoire\_vs\_force\_brute} & 500 formules aléatoires ($n\le 8$) : même verdict que
-  l'essai des $2^n$ affectations, et affectation valide & 20 \\
-\texttt{grande\_chaine\_recursion} & chaîne de 3000 implications & 1 \\
-\texttt{temps\_lineaire} & $n=5000$, $m=10000$ en moins de 5 s & 1 \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\begin{lstlisting}[language=bash]
-$ python3 -m pytest -q
-.......................................                       [100%]
-39 passed in 0.34s
+Sur cet exemple on obtient :
+\begin{lstlisting}
+Is the formula valid? True
+Variable assignment: x1 = True, x2 = True, x3 = False, x4 = False
+Formula evaluation with assignment: True
 \end{lstlisting}
 
-\subsection*{Complexité}
-La construction du graphe coûte $O(n+m)$, l'algorithme de Tarjan $O(|V|+|E|)=O(n+m)$ et
-l'affectation $O(n)$ : l'algorithme est \textbf{linéaire}, contre $O(2^n\cdot m)$ pour la
-force brute. Les mesures confirment cette croissance quasi linéaire :
+En faisant tourner le code, on a dû corriger quelques erreurs :
+\begin{itemize}
+  \item \texttt{G.vertices()}, \texttt{neighbor\_out\_iterator} et \texttt{G.show()} sont des
+        fonctions de SageMath et pas de networkx, on les a remplacées par
+        \texttt{G.add\_node}, \texttt{G.successors} et \texttt{nx.draw} ;
+  \item la fonction \texttt{valid\_formula} n'était pas écrite ;
+  \item si la formule n'est pas satisfiable, l'affectation vaut \texttt{None} et
+        l'évaluation plantait ;
+  \item pour les grosses formules on a augmenté la limite de récursion de Python car
+        \texttt{parcours} est récursif.
+\end{itemize}
 
-\begin{figure}[h]
-\centering
-\includegraphics[width=.55\textwidth]{figures/temps.pdf}
-\caption{Temps de \texttt{valid\_formula} sur des formules aléatoires}
-\end{figure}
+\section*{\centering Tests}
 
-\begin{center}
-\begin{tabular}{rrrrrrrr}
-\toprule
-$n$ & 500 & 1000 & 2000 & 5000 & 10\,000 & 20\,000 & 40\,000 \\
-temps (s) & 0.004 & 0.009 & 0.020 & 0.117 & 0.164 & 0.487 & 1.215 \\
-\bottomrule
-\end{tabular}
-\end{center}
+On a écrit quelques tests avec \texttt{pytest} : les exemples des docstrings, le comptage
+de la question a. pour $n=3$, l'exemple satisfiable et l'exemple non satisfiable. On a aussi
+généré 200 formules au hasard sur 4 variables et comparé le résultat avec la force brute
+(on essaie les 16 affectations). Tous les tests passent :
 
-\section*{\centering Conclusion}
-Après correction, le programme décide la satisfiabilité de toute formule 2-SAT en temps
-linéaire et fournit une affectation lorsqu'elle existe. Il donne les mêmes réponses que la
-force brute sur 500 formules aléatoires, et toutes les affectations renvoyées ont été
-vérifiées avec \texttt{evaluation\_function}.
+\begin{lstlisting}
+$ python3 -m pytest -q
+.......                                                    [100%]
+7 passed
+\end{lstlisting}
+
+L'algorithme est en $O(n+m)$ (construction du graphe + Tarjan), alors que la force brute
+est en $O(2^n)$.
 
 \end{document}
