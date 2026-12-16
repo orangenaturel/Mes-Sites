@@ -85,3 +85,11 @@ def test_tautologie():
 def test_pas_satisfiable_simple():
     ok, a = valid_formula("(x1 or x1) and (!x1 or !x1)", ['x1'])
     assert not ok
+
+
+def test_affectation_du_sujet():
+    # le sujet donne x1 = vrai, x2 = faux, x3 = vrai, x5 = faux, et x4 quelconque
+    f = "(x1 or !x2) and (x3 or x4) and (!x2 or !x3) and (x4 or !x5) and (x2 or !x5)"
+    for x4 in [True, False]:
+        a = {'x1': True, 'x2': False, 'x3': True, 'x4': x4, 'x5': False}
+        assert evaluation_function(f, a)

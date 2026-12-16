@@ -62,10 +62,24 @@ F = C_1 \land C_2 \land \dots \land C_m
 \]
 Le problème est de savoir s'il existe une affectation des variables (Vrai ou Faux) qui rend
 toutes les clauses vraies. Si c'est le cas on dit que la formule est \textbf{satisfiable}.
+Le sujet dit aussi que la formule est « valide » : dans ce rapport, les deux mots veulent
+dire la même chose, il existe au moins une affectation qui rend la formule vraie.
+
+Le sujet donne l'exemple suivant :
+\[
+F = (x_1\lor\nonx{x_2})\land(x_3\lor x_4)\land(\nonx{x_2}\lor\nonx{x_3})\land(x_4\lor\nonx{x_5})\land(x_2\lor\nonx{x_5})
+\]
+avec l'affectation $x_1 = \text{Vrai}$, $x_2 = \text{Faux}$, $x_3 = \text{Vrai}$,
+$x_5 = \text{Faux}$, qui rend $F$ vraie quelle que soit la valeur de $x_4$. On reviendra sur
+cet exemple dans la partie~\ref{sec:resultats}.
 
 Le problème SAT général (avec des clauses de taille quelconque) est NP-complet, mais pour
-2-SAT il existe un algorithme linéaire, dû à Aspvall, Plass et Tarjan~\cite{apt}, qui
-utilise un graphe. C'est cet algorithme qu'on implémente dans ce TP.
+2-SAT il existe un algorithme linéaire, dû à Aspvall, Plass et Tarjan~\cite{apt,erratum},
+qui utilise un graphe. C'est cet algorithme qu'on implémente dans ce TP.
+
+Ce travail a été fait en binôme. Le rendu contient le notebook
+\texttt{TpNote\_corrige.ipynb}, organisé par exercice, le même code dans
+\texttt{twosat.py}, le fichier de tests \texttt{test\_twosat.py} et ce rapport.
 
 \subsection{Représentation dans le programme}
 
@@ -129,7 +143,9 @@ L'exemple le plus simple est :
 F_1 = (x_1\lor x_1)\land(\nonx{x_1}\lor\nonx{x_1})
 \]
 La première clause oblige $x_1$ à être vrai et la deuxième oblige $x_1$ à être faux, c'est
-impossible.
+impossible. Le sujet demande des clauses avec exactement deux littéraux : c'est pour ça
+qu'on écrit $(x_1\lor x_1)$ au lieu de la clause $x_1$ toute seule. L'article~\cite{apt}
+fait la même remarque : une clause $u$ est équivalente à la clause $(u\lor u)$.
 
 Si on veut éviter les clauses avec un littéral répété, on peut prendre :
 \[
@@ -200,6 +216,10 @@ L'idée principale est qu'une clause $(a\lor b)$ peut s'écrire avec deux implic
 (a\lor b) \iff (\nonx{a}\Rightarrow b) \iff (\nonx{b}\Rightarrow a)
 \]
 En effet, si $a$ est faux, $b$ doit être vrai pour que la clause soit vraie, et inversement.
+On peut le vérifier avec la table de vérité de l'implication donnée dans le sujet :
+$a\Rightarrow b$ n'est faux que pour $a = 1$, $b = 0$, et $(a\lor b)$ n'est faux que pour
+$a = 0$, $b = 0$, c'est-à-dire $\nonx{a} = 1$, $b = 0$. Donc $(a\lor b)$ et
+$(\nonx{a}\Rightarrow b)$ ont la même table de vérité.
 
 On construit donc un graphe orienté $G = (V, A)$ :
 \begin{itemize}
@@ -211,11 +231,15 @@ $u$ est vrai alors $v$ doit être vrai ».
 
 On remarque que le graphe est « symétrique » : si on a un arc $u\to v$, on a aussi l'arc
 $\nonx{v}\to\nonx{u}$, puisque les deux arcs d'une même clause sont construits comme ça.
-Cette propriété servira dans la preuve de la partie~\ref{sec:preuve}.
+L'article~\cite{apt} appelle ça la \textbf{propriété de dualité} : si on inverse le sens de
+tous les arcs et qu'on remplace chaque littéral par son opposé, on retombe sur le même
+graphe. Cette propriété servira dans la preuve de la partie~\ref{sec:preuve}.
 
 \paragraph{Exemple.} Pour la clause $(x_1\lor\nonx{x_2})$, on a $a = x_1$ et $b = \nonx{x_2}$,
 donc on ajoute les arcs $\nonx{x_1}\to\nonx{x_2}$ et $x_2\to x_1$. La figure~\ref{fig:graphe}
-montre le graphe complet de la formule utilisée dans notre notebook.
+montre le graphe complet de la formule utilisée dans notre notebook. Cette formule est celle
+de la figure~1 de l'article~\cite{apt}, $\{a\lor b,\ b\lor\nonx{c},\ \nonx{b}\lor\nonx{d},\ b\lor d,\ d\lor a\}$,
+en remplaçant $a, b, c, d$ par $x_1, x_2, x_3, x_4$.
 
 \begin{figure}[H]
 \centering
@@ -266,7 +290,9 @@ alors pour tout arc $u\to v$ :
 c(v) \le c(u)
 \]
 Autrement dit, une composante est toujours trouvée après toutes celles vers lesquelles elle
-a des arcs.
+a des arcs. C'est justement pour cette propriété que l'article~\cite{apt} utilise
+l'algorithme de Tarjan : il donne directement les composantes dans l'ordre dont on a
+besoin.
 
 \subsection{Critère de satisfiabilité}
 
@@ -283,7 +309,12 @@ deuxième chemin oblige $x_i$ à être vrai, c'est encore impossible. Donc la fo
 pas satisfiable.
 
 \paragraph{Sens $\Leftarrow$.} Si aucune variable n'est dans la même CFC que sa négation, on
-construit une affectation qui marche dans la partie suivante.
+construit une affectation qui marche dans la partie suivante. Comme dans l'article, une
+affectation des sommets du graphe rend la formule vraie si et seulement si :
+\begin{itemize}
+  \item[(i)] $x_i$ et $\nonx{x_i}$ ont des valeurs opposées pour tout $i$ ;
+  \item[(ii)] aucun arc ne va d'un littéral vrai vers un littéral faux.
+\end{itemize}
 
 \paragraph{Exemple.} Pour la formule $F_2$ de l'exercice 2, le graphe contient le cycle
 $x_1\to x_2\to\nonx{x_1}\to\nonx{x_2}\to x_1$ (figure~\ref{fig:unsat}). Les 4 littéraux sont
@@ -300,9 +331,19 @@ satisfiable, ce qui est bien ce qu'on avait vu avec la table de vérité.
 \subsection{Construction de l'affectation et preuve}
 \label{sec:preuve}
 
-Dans \texttt{verifier\_2sat}, on parcourt les composantes dans l'ordre où Tarjan les
-renvoie. Pour chaque composante $C$ qui n'a pas encore de valeur, on met $C$ à Vrai et sa
-composante opposée $\nonx{C}$ à Faux. Ça revient à la règle :
+L'article~\cite{apt} donne l'algorithme suivant. On traite les composantes $S$ dans l'ordre
+topologique inverse :
+\begin{itemize}
+  \item si $S$ est déjà marquée, on ne fait rien ;
+  \item sinon, si $S = \nonx{S}$ (la composante contient un littéral et son opposé), on
+        s'arrête : la formule n'est pas satisfiable ;
+  \item sinon, on marque $S$ Vrai et $\nonx{S}$ Faux.
+\end{itemize}
+Notre fonction \texttt{verifier\_2sat} fait exactement ça : elle parcourt les composantes
+dans l'ordre où Tarjan les renvoie, saute celles qui ont déjà une valeur
+(\texttt{if idx in comp\_val: continue}), renvoie \texttt{(False, None)} si la composante
+opposée est la même (\texttt{idx == dual\_idx}), et sinon met la composante à
+\texttt{True} et son opposée à \texttt{False}. Ça revient à la règle :
 \[
 \boxed{\ell \text{ est vrai} \iff c(\ell) < c(\nonx{\ell})}
 \]
@@ -358,6 +399,15 @@ La fonction \texttt{valid\_formula(formula, variable\_list)} enchaîne toutes le
 L'affectation renvoyée contient aussi la valeur des littéraux négatifs, par exemple
 \texttt{'!x1': False}, ce qui ne pose pas de problème pour \texttt{evaluation\_function}.
 
+\subsection{Remarque sur l'article}
+
+L'article~\cite{apt} traite en fait un problème plus général : les formules avec des
+quantificateurs, où certaines variables sont « pour tout » ($\forall$) et d'autres « il
+existe » ($\exists$). Le TP ne demande que le cas où toutes les variables sont « il existe »,
+c'est-à-dire la satisfiabilité, qui correspond au théorème~1 de l'article. L'erratum~\cite{erratum}
+corrige une phrase de l'étape~6 de l'algorithme pour les formules avec quantificateurs, il
+ne change donc rien à l'algorithme qu'on a implémenté.
+
 %=====================================================================
 \section{Problèmes rencontrés et corrections}
 
@@ -377,6 +427,8 @@ a dû corriger plusieurs choses :
   \item Comme \texttt{parcours} est récursive, Python s'arrête à 1000 appels imbriqués. On
         a augmenté la limite à 10\,000 avec \texttt{sys.setrecursionlimit}.
   \item L'exemple de l'exercice 2 était faux (voir plus haut).
+  \item On a réorganisé le notebook avec une partie par exercice du sujet, pour qu'on
+        retrouve facilement la fonction qui répond à chaque question.
 \end{itemize}
 
 %=====================================================================
@@ -384,7 +436,7 @@ a dû corriger plusieurs choses :
 
 \subsection{Les tests}
 
-On a écrit 10 tests avec \texttt{pytest} dans le fichier \texttt{test\_twosat.py} :
+On a écrit 11 tests avec \texttt{pytest} dans le fichier \texttt{test\_twosat.py} :
 
 \begin{center}
 \begin{tabular}{|l|p{8.6cm}|}
@@ -402,6 +454,8 @@ On a écrit 10 tests avec \texttt{pytest} dans le fichier \texttt{test\_twosat.p
 \texttt{test\_pas\_satisfiable\_simple} & $F_1$ est détectée comme non satisfiable \\
 \texttt{test\_pas\_satisfiable} & $F_2$ est détectée comme non satisfiable \\
 \texttt{test\_tautologie} & $(x_1\lor\nonx{x_1})$ donne deux boucles et est satisfiable \\
+\texttt{test\_affectation\_du\_sujet} & l'affectation donnée dans le sujet rend $F$ vraie,
+  avec $x_4$ vrai et avec $x_4$ faux \\
 \texttt{test\_comparaison\_force\_brute} & 200 formules au hasard, comparées à la force
   brute \\
 \hline
@@ -417,11 +471,12 @@ l'affectation trouvée rend la formule vraie.
 
 \begin{lstlisting}[style=sortie]
 $ python3 -m pytest -q
-..........                                                 [100%]
-10 passed
+...........                                                [100%]
+11 passed
 \end{lstlisting}
 
 \subsection{Sortie du notebook}
+\label{sec:resultats}
 
 La dernière cellule du notebook teste l'exemple de l'énoncé,
 $(x_1\lor\nonx{x_2})\land(x_3\lor x_4)\land(\nonx{x_2}\lor\nonx{x_3})\land(x_4\lor\nonx{x_5})\land(x_2\lor\nonx{x_5})$,
@@ -446,8 +501,10 @@ Les 4 clauses sur x1, x2 : (False, None)
   \item Les deux formules $F_1$ et $F_2$ de l'exercice 2 sont bien rejetées.
   \item La tautologie est acceptée.
 \end{itemize}
-Une formule peut avoir plusieurs affectations qui marchent : par exemple ici on pourrait
-aussi prendre $x_3 = V$ et $x_4 = F$. L'algorithme en donne une seule, qui dépend de l'ordre
+Notre affectation n'est pas la même que celle du sujet ($x_1 = V$, $x_2 = F$, $x_3 = V$,
+$x_5 = F$, $x_4$ quelconque), mais les deux sont correctes : une formule peut avoir
+plusieurs affectations qui marchent. Le test \texttt{test\_affectation\_du\_sujet} vérifie
+d'ailleurs que celle du sujet rend bien $F$ vraie pour les deux valeurs de $x_4$. L'algorithme en donne une seule, qui dépend de l'ordre
 dans lequel on parcourt les sommets. Ce qui compte, c'est qu'elle soit correcte.
 
 Ces tests ne prouvent pas que le programme marche dans tous les cas (c'est le rôle de la
@@ -465,7 +522,8 @@ sommets et $|A| \le 2m$ arcs.
         $O(|V| + |A|) = O(n + m)$.
   \item Le calcul de l'affectation se fait en $O(n)$.
 \end{itemize}
-L'algorithme est donc linéaire : $\boxed{O(n+m)}$. La force brute, elle, doit tester
+L'algorithme est donc linéaire : $\boxed{O(n+m)}$, comme annoncé dans
+l'article~\cite{apt}. La force brute, elle, doit tester
 jusqu'à $2^n$ affectations, ce qui devient vite impossible (pour $n = 50$ il y en a déjà plus
 de $10^{15}$).
 
@@ -497,7 +555,9 @@ chaque clause donne deux implications, on construit le graphe d'implication et o
 ses composantes fortement connexes avec Tarjan. La formule est satisfiable si et seulement
 si aucune variable n'est dans la même composante que sa négation, et l'ordre dans lequel
 Tarjan trouve les composantes permet de construire directement une affectation. On a
-démontré par l'absurde que cette affectation rend toujours la formule vraie.
+démontré par l'absurde que cette affectation rend toujours la formule vraie, et notre
+fonction \texttt{verifier\_2sat} suit exactement l'algorithme décrit dans
+l'article~\cite{apt}.
 
 Notre programme donne les mêmes réponses que la force brute sur toutes les formules testées
 et il est linéaire. Les tests nous ont aussi permis de trouver plusieurs erreurs, dont
@@ -508,6 +568,9 @@ parcours itératif pour traiter de très grandes formules.
 \bibitem{apt} B. Aspvall, M. F. Plass et R. E. Tarjan, \emph{A linear-time algorithm for
 testing the truth of certain quantified Boolean formulas}, Information Processing Letters,
 vol.~8, n\textsuperscript{o}~3, 1979, p.~121--123.
+\bibitem{erratum} B. Aspvall, M. F. Plass et R. E. Tarjan, \emph{Erratum : A linear-time
+algorithm for testing the truth of certain quantified Boolean formulas}, Information
+Processing Letters, vol.~14, n\textsuperscript{o}~4, 1982, p.~195.
 \bibitem{tarjan} R. E. Tarjan, \emph{Depth-first search and linear graph algorithms}, SIAM
 Journal on Computing, vol.~1, n\textsuperscript{o}~2, 1972, p.~146--160.
 \end{thebibliography}

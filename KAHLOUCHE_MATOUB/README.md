@@ -1,6 +1,7 @@
-# TP noté — 2-SAT — KAHLOUCHE Sarah, MATOUB El Mahdi
+# TP noté — Résolution de 2-SAT — KAHLOUCHE Sarah, MATOUB El Mahdi
 
-- `TpNote_corrige.ipynb` : notebook (code + réponses aux questions)
+- `rapport-tp-2sat.pdf` : compte rendu (source : `rapport-tp-2sat.tex`, figures dans `figures/`)
+- `TpNote_corrige.ipynb` : notebook, une partie par exercice du sujet
 - `twosat.py` : le même code en script
-- `test_twosat.py` : tests (`python3 -m pytest -q`)
-- `rapport-tp-2sat.pdf` : rapport (source : `rapport-tp-2sat.tex`, figures dans `figures/`)
+- `test_twosat.py` : tests (`python3 -m pytest -q`, nécessite `networkx` et `pytest`)
+- `figures.py` : génère les figures du rapport
