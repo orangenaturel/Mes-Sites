@@ -62,3 +62,26 @@ def test_comparaison_force_brute():
         assert ok == brute
         if ok:
             assert evaluation_function(f, a)
+
+
+def test_exemple_enonce():
+    f = "(x1 or !x2) and (x3 or x4) and (!x2 or !x3) and (x4 or !x5) and (x2 or !x5)"
+    variables = ['x1', 'x2', 'x3', 'x4', 'x5']
+    G = formula_to_graph(f, variables)
+    assert G.number_of_nodes() == 10
+    ok, a = valid_formula(f, variables)
+    assert ok
+    assert evaluation_function(f, a)
+
+
+def test_tautologie():
+    # (x1 or !x1) est toujours vraie : le graphe a deux boucles
+    G = formula_to_graph("(x1 or !x1)", ['x1'])
+    assert G.has_edge('x1', 'x1') and G.has_edge('!x1', '!x1')
+    ok, a = valid_formula("(x1 or !x1)", ['x1'])
+    assert ok
+
+
+def test_pas_satisfiable_simple():
+    ok, a = valid_formula("(x1 or x1) and (!x1 or !x1)", ['x1'])
+    assert not ok

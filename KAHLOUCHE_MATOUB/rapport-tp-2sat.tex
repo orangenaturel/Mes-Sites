@@ -9,12 +9,14 @@
 \usepackage{float}
 \usepackage{fancyhdr}
 \usepackage{listings}
+\usepackage{xcolor}
 \usepackage{lastpage}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!70!black,citecolor=green!50!black]{hyperref}
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{TP noté}
+\fancyhead[L]{TP noté -- 2-SAT}
+\fancyhead[R]{KAHLOUCHE -- MATOUB}
 \fancyfoot[C]{\thepage/\pageref{LastPage}}
 \fancypagestyle{premiere}{\fancyhf{}%
   \fancyhead[L]{\textbf{Théorie des graphes}}%
@@ -22,11 +24,13 @@
   \fancyfoot[C]{\thepage/\pageref{LastPage}}}
 
 \lstset{language=Python, basicstyle=\ttfamily\small, frame=single, breaklines=true,
-  columns=fullflexible, literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1}
+  columns=fullflexible, numbers=left, numberstyle=\tiny\color{gray},
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {à}{{\`a}}1}
+\lstdefinestyle{sortie}{language={}, numbers=none}
 
 \newcommand{\nonx}[1]{\overline{#1}}
 
-\title{TP noté -- 2-SAT}
+\title{\textbf{TP noté : problème 2-SAT}}
 \author{MATOUB El Mahdi \qquad KAHLOUCHE Sarah}
 \date{16 décembre 2026}
 
@@ -34,85 +38,110 @@
 \maketitle
 \thispagestyle{premiere}
 
+\begin{abstract}
+Dans ce TP, on cherche à savoir si une formule 2-SAT (une conjonction de clauses qui
+contiennent chacune deux littéraux) peut être rendue vraie, et si oui à trouver une
+affectation qui marche. Pour cela, on transforme chaque clause en deux implications, on
+construit le graphe orienté correspondant et on calcule ses composantes fortement
+connexes avec l'algorithme de Tarjan. Le programme est écrit en Python avec la
+bibliothèque \texttt{networkx} et il est vérifié par des tests automatiques.
+\end{abstract}
+
 \tableofcontents
 \newpage
 
 %=====================================================================
-\section{Introduction}
+\section{Introduction et notations}
 
-Le problème SAT consiste à savoir si une formule logique en forme normale conjonctive
-(une conjonction de clauses) peut être rendue vraie en choisissant bien la valeur de ses
-variables. Dans le cas général ce problème est NP-complet, mais quand chaque clause contient
-au plus deux littéraux (on parle de \textbf{2-SAT}), on peut le résoudre en temps linéaire
-en passant par un graphe.
-
-Une formule 2-SAT ressemble par exemple à :
+On a $n$ variables booléennes $x_1, x_2, \dots, x_n$. Un \textbf{littéral} est soit une
+variable $x_i$, soit sa négation $\nonx{x_i}$. Une \textbf{clause} 2-SAT est un « ou » entre
+deux littéraux, par exemple $(x_1\lor\nonx{x_2})$, et une \textbf{formule} 2-SAT est un « et »
+entre $m$ clauses :
 \[
-F = (x_1\lor x_2)\land(x_2\lor\nonx{x_3})\land(\nonx{x_2}\lor\nonx{x_4})\land(x_2\lor x_4)\land(x_4\lor x_1)
+F = C_1 \land C_2 \land \dots \land C_m
 \]
-Dans le code, on l'écrit sous forme de chaîne de caractères :
-\texttt{"(x1 or x2) and (x2 or !x3) and ..."}, où \texttt{!x} représente $\nonx{x}$.
+Le problème est de savoir s'il existe une affectation des variables (Vrai ou Faux) qui rend
+toutes les clauses vraies. Si c'est le cas on dit que la formule est \textbf{satisfiable}.
 
-Dans ce rapport, on répond d'abord aux deux questions théoriques, puis on explique
-l'algorithme et notre implémentation en Python (avec \texttt{networkx}), et enfin on
-présente les tests qu'on a faits pour vérifier que le programme marche.
+Le problème SAT général (avec des clauses de taille quelconque) est NP-complet, mais pour
+2-SAT il existe un algorithme linéaire, dû à Aspvall, Plass et Tarjan~\cite{apt}, qui
+utilise un graphe. C'est cet algorithme qu'on implémente dans ce TP.
+
+\subsection{Représentation dans le programme}
+
+Dans notre code, une formule est donnée sous forme de chaîne de caractères. Les clauses
+sont séparées par \texttt{and}, les deux littéraux d'une clause par \texttt{or}, et la
+négation est notée avec un point d'exclamation. Par exemple :
+la formule $(x_1\lor\nonx{x_2})\land(\nonx{x_3}\lor x_4)$ s'écrit :
+\begin{center}
+\texttt{"(x1 or !x2) and (!x3 or x4)"}
+\end{center}
+La fonction \texttt{string\_to\_formula} transforme cette chaîne en liste de couples,
+ici \texttt{[('x1','!x2'), ('!x3','x4')]}. Une affectation est un dictionnaire, par exemple
+\texttt{\{'x1': True, 'x2': False\}}.
+
+Dans la suite, si $\ell$ est un littéral, on note $\nonx{\ell}$ son opposé : l'opposé de
+$x_i$ est $\nonx{x_i}$ et l'opposé de $\nonx{x_i}$ est $x_i$.
 
 %=====================================================================
-\section{Questions théoriques}
-
-\subsection{Question 1 : nombre maximum de clauses différentes}
+\section{Exercice 1 -- Nombre maximum de clauses}
 
 On cherche combien de clauses différentes peut contenir une formule 2-SAT à $n$ variables.
-Une clause est formée de deux littéraux, et on a $2n$ littéraux possibles
-($x_1,\dots,x_n$ et $\nonx{x_1},\dots,\nonx{x_n}$). L'ordre ne compte pas puisque
-$(a\lor b) = (b\lor a)$. On sépare en deux cas :
+Il y a $2n$ littéraux possibles. Comme $(a\lor b)$ et $(b\lor a)$ sont la même clause,
+l'ordre ne compte pas. On accepte aussi qu'un littéral soit répété, comme dans
+$(x_1\lor x_1)$. On sépare en deux cas :
 
 \begin{itemize}
-  \item \textbf{La clause concerne une seule variable} $x_i$. On a 3 possibilités :
-        $(x_i\lor x_i)$, $(\nonx{x_i}\lor\nonx{x_i})$ et $(x_i\lor\nonx{x_i})$.
-        Cela fait $3n$ clauses.
-  \item \textbf{La clause concerne deux variables différentes} $x_i$ et $x_j$. On choisit
-        les deux variables parmi $n$, soit $\binom{n}{2} = \frac{n(n-1)}{2}$ choix, et chaque
-        variable peut être positive ou négative, soit 4 choix de signes.
+  \item \textbf{La clause porte sur une seule variable} $x_i$. On a 3 possibilités :
+        $(x_i\lor x_i)$, $(\nonx{x_i}\lor\nonx{x_i})$ et $(x_i\lor\nonx{x_i})$, donc
+        $3n$ clauses en tout.
+  \item \textbf{La clause porte sur deux variables différentes} $x_i$ et $x_j$. On a
+        $\binom{n}{2} = \frac{n(n-1)}{2}$ façons de choisir les deux variables, et 4
+        façons de choisir les signes.
 \end{itemize}
-
 Au total :
 \[
-3n + 4\cdot\frac{n(n-1)}{2} = 3n + 2n^2 - 2n = 2n^2 + n = n(2n+1)
+N(n) = 3n + 4\cdot\frac{n(n-1)}{2} = 3n + 2n^2 - 2n = \boxed{n(2n+1)}
 \]
 
-\paragraph{Exemple pour $n = 2$.} On doit trouver $2\times 5 = 10$ clauses :
+\paragraph{Exemple pour $n = 2$.} La formule donne $2\times 5 = 10$ clauses. On les retrouve :
 \begin{itemize}
   \item sur une variable : $(x_1\lor x_1)$, $(\nonx{x_1}\lor\nonx{x_1})$, $(x_1\lor\nonx{x_1})$,
         $(x_2\lor x_2)$, $(\nonx{x_2}\lor\nonx{x_2})$, $(x_2\lor\nonx{x_2})$ ;
   \item sur deux variables : $(x_1\lor x_2)$, $(x_1\lor\nonx{x_2})$, $(\nonx{x_1}\lor x_2)$,
         $(\nonx{x_1}\lor\nonx{x_2})$.
 \end{itemize}
-On retrouve bien 10. On a aussi vérifié la formule dans les tests pour $n = 3$ (21 clauses).
 
-On peut remarquer que les clauses du type $(x_i\lor\nonx{x_i})$ sont toujours vraies, donc
-elles ne servent à rien dans une formule, mais elles comptent quand même comme des clauses
-différentes.
+\paragraph{Remarque sur les tautologies.} Les $n$ clauses $(x_i\lor\nonx{x_i})$ sont
+toujours vraies, elles n'apportent aucune contrainte. Si on décide de ne pas les compter,
+on obtient $n(2n+1) - n = 2n^2$ clauses « utiles ». Le sujet ne précise pas ce point, on
+garde donc la réponse $n(2n+1)$ qui compte toutes les clauses différentes, et on signale
+que la réponse devient $2n^2$ si on enlève les tautologies.
 
-\subsection{Question 2 : exemple de formule non satisfiable}
+On a vérifié la formule avec un test (\texttt{test\_question1}) qui énumère toutes les
+clauses possibles pour $n=3$ et en trouve bien $3\times 7 = 21$.
 
-Au départ, on avait proposé la formule
-$(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)$.
-En la testant avec notre programme, on s'est rendu compte qu'elle est en fait
-\textbf{satisfiable} : elle veut dire « $x_1 \Rightarrow x_2$ et $x_2 \Rightarrow x_1$ »,
-donc il suffit de prendre $x_1 = x_2$ (par exemple les deux à Vrai).
+%=====================================================================
+\section{Exercice 2 -- Exemple de formule non satisfiable}
 
-Un vrai exemple de formule non satisfiable est :
+L'exemple le plus simple est :
 \[
-F = (x_1\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(\nonx{x_1}\lor\nonx{x_2})
+F_1 = (x_1\lor x_1)\land(\nonx{x_1}\lor\nonx{x_1})
 \]
-On peut le vérifier avec la table de vérité : chaque clause est fausse pour exactement une
-affectation, et les 4 clauses couvrent les 4 affectations possibles.
+La première clause oblige $x_1$ à être vrai et la deuxième oblige $x_1$ à être faux, c'est
+impossible.
+
+Si on veut éviter les clauses avec un littéral répété, on peut prendre :
+\[
+F_2 = (x_1\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(\nonx{x_1}\lor\nonx{x_2})
+\]
+Chaque clause est fausse pour une seule affectation de $(x_1, x_2)$, et les 4 clauses
+couvrent les 4 affectations possibles. On le voit dans la table de vérité :
 
 \begin{center}
 \begin{tabular}{|c|c|c|c|c|c|c|}
 \hline
-$x_1$ & $x_2$ & $x_1\lor x_2$ & $x_1\lor\nonx{x_2}$ & $\nonx{x_1}\lor x_2$ & $\nonx{x_1}\lor\nonx{x_2}$ & $F$ \\
+$x_1$ & $x_2$ & $x_1\lor x_2$ & $x_1\lor\nonx{x_2}$ & $\nonx{x_1}\lor x_2$ & $\nonx{x_1}\lor\nonx{x_2}$ & $F_2$ \\
 \hline
 V & V & V & V & V & F & F \\
 V & F & V & V & F & V & F \\
@@ -122,233 +151,325 @@ F & F & F & V & V & V & F \\
 \end{tabular}
 \end{center}
 
-Un exemple encore plus simple est $(x_1\lor x_1)\land(\nonx{x_1}\lor\nonx{x_1})$, qui
-demande à la fois $x_1$ et $\nonx{x_1}$. On verra dans la partie suivante comment le
-graphe d'implication permet de voir directement que ces formules sont non satisfiables.
+\paragraph{Notre première réponse était fausse.} Dans le notebook, on avait d'abord proposé
+$(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)\land(x_1\lor\nonx{x_2})\land(\nonx{x_1}\lor x_2)$.
+En la donnant à notre programme, il a répondu qu'elle est satisfiable, et c'est vrai : elle
+veut seulement dire $x_1 \Leftrightarrow x_2$, donc $x_1 = x_2 = \text{Vrai}$ convient. On l'a
+remplacée par $F_2$.
 
 %=====================================================================
-\section{Méthode de résolution}
+\section{Exercice 3 -- Évaluation d'une formule}
 
-\subsection{Graphe d'implication}
+La fonction \texttt{evaluation\_function(formula, variable\_values)} calcule la valeur d'une
+formule pour une affectation donnée. Pour un littéral $\ell$, sa valeur est :
+\[
+\text{val}(\ell) =
+\begin{cases}
+\texttt{variable\_values[x]} & \text{si } \ell = x \\
+\text{non } \texttt{variable\_values[x]} & \text{si } \ell = \texttt{!x}
+\end{cases}
+\]
+Une clause $(a\lor b)$ est vraie si $\text{val}(a)$ ou $\text{val}(b)$ est vrai, et la
+formule est vraie si toutes les clauses sont vraies. Dans le code, on parcourt les clauses
+et on renvoie \texttt{False} dès qu'on en trouve une fausse :
 
-L'idée est de remarquer qu'une clause $(a\lor b)$ est équivalente à deux implications :
+\begin{lstlisting}
+for (left, right) in clauses:
+    if ("!") in left:
+        left_var = not variable_values[left.strip("!")]
+    else:
+        left_var = variable_values[left.strip("!")]
+    # pareil pour right
+    if not (left_var or right_var):
+        return False
+return True
+\end{lstlisting}
+
+Par exemple, avec $x_1 = V$, $x_2 = F$, $x_3 = V$, $x_4 = F$, la formule
+$(x_1\lor\nonx{x_2})\land(\nonx{x_3}\lor x_4)$ vaut Faux car la deuxième clause donne
+$F\lor F$.
+
+Cette fonction sert aussi à vérifier les résultats de l'algorithme : quand il trouve une
+affectation, on l'évalue pour être sûr qu'elle rend bien la formule vraie.
+
+%=====================================================================
+\section{Exercice 4 -- Graphe d'implication}
+
+L'idée principale est qu'une clause $(a\lor b)$ peut s'écrire avec deux implications :
 \[
 (a\lor b) \iff (\nonx{a}\Rightarrow b) \iff (\nonx{b}\Rightarrow a)
 \]
-En effet, si $a$ est faux, il faut que $b$ soit vrai, et inversement.
+En effet, si $a$ est faux, $b$ doit être vrai pour que la clause soit vraie, et inversement.
 
-On construit donc un graphe orienté $G$ :
+On construit donc un graphe orienté $G = (V, A)$ :
 \begin{itemize}
-  \item les sommets sont les $2n$ littéraux $x_1,\nonx{x_1},\dots,x_n,\nonx{x_n}$ ;
+  \item les sommets sont les $2n$ littéraux : $V = \{x_1, \nonx{x_1}, \dots, x_n, \nonx{x_n}\}$ ;
   \item pour chaque clause $(a\lor b)$, on ajoute les arcs $\nonx{a}\to b$ et $\nonx{b}\to a$.
 \end{itemize}
-Le graphe a donc $2n$ sommets et au plus $2m$ arcs si la formule a $m$ clauses.
-Un chemin de $u$ à $v$ dans ce graphe veut dire : « si $u$ est vrai, alors $v$ doit être
-vrai ».
+Le graphe a donc $2n$ sommets et au plus $2m$ arcs. Un chemin de $u$ à $v$ veut dire « si
+$u$ est vrai alors $v$ doit être vrai ».
+
+On remarque que le graphe est « symétrique » : si on a un arc $u\to v$, on a aussi l'arc
+$\nonx{v}\to\nonx{u}$, puisque les deux arcs d'une même clause sont construits comme ça.
+Cette propriété servira dans la preuve de la partie~\ref{sec:preuve}.
+
+\paragraph{Exemple.} Pour la clause $(x_1\lor\nonx{x_2})$, on a $a = x_1$ et $b = \nonx{x_2}$,
+donc on ajoute les arcs $\nonx{x_1}\to\nonx{x_2}$ et $x_2\to x_1$. La figure~\ref{fig:graphe}
+montre le graphe complet de la formule utilisée dans notre notebook.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=.6\textwidth]{figures/graphe.pdf}
 \caption{Graphe d'implication de
 $(x_1\lor x_2)\land(x_2\lor\nonx{x_3})\land(\nonx{x_2}\lor\nonx{x_4})\land(x_2\lor x_4)\land(x_4\lor x_1)$}
+\label{fig:graphe}
 \end{figure}
 
-Par exemple, la clause $(x_2\lor\nonx{x_3})$ donne les arcs $\nonx{x_2}\to\nonx{x_3}$ et
-$x_3\to x_2$.
+Dans le code, la fonction \texttt{formula\_to\_graph(formula, variable\_list)} construit ce
+graphe avec \texttt{networkx.DiGraph} : elle ajoute d'abord les $2n$ sommets avec
+\texttt{G.add\_node}, puis les deux arcs de chaque clause avec \texttt{G.add\_edge}.
 
-\subsection{Composantes fortement connexes et critère}
+%=====================================================================
+\section{Exercice 5 -- Résolution par composantes fortement connexes}
 
-Une composante fortement connexe (CFC) est un ensemble de sommets tel qu'on peut aller de
-n'importe quel sommet à n'importe quel autre. Si deux littéraux sont dans la même CFC,
-ils s'impliquent mutuellement, donc ils doivent avoir la même valeur.
+\subsection{Rappel : composantes fortement connexes}
 
-Le résultat important (théorème d'Aspvall, Plass et Tarjan) est :
-\begin{center}
-\fbox{\parbox{.85\textwidth}{\centering $F$ est satisfiable si et seulement si aucune
-variable $x$ n'est dans la même CFC que $\nonx{x}$.}}
-\end{center}
+Dans un graphe orienté, deux sommets $u$ et $v$ sont dans la même \textbf{composante
+fortement connexe} (CFC) si on peut aller de $u$ à $v$ et de $v$ à $u$. Dans notre graphe,
+ça veut dire que $u$ et $v$ s'impliquent l'un l'autre, donc ils doivent forcément avoir la
+même valeur.
 
-Le sens « $\Rightarrow$ » est facile : si $x$ et $\nonx{x}$ sont dans la même CFC, on a
-$x\Rightarrow\nonx{x}$ et $\nonx{x}\Rightarrow x$, donc $x$ et $\nonx{x}$ doivent avoir la
-même valeur, ce qui est impossible. L'autre sens se montre en construisant une affectation,
-ce qu'on fait dans la partie~\ref{sec:affectation}.
-
-Pour l'exemple non satisfiable de la question 2, le graphe est le suivant. On voit le cycle
-$x_1\to x_2\to\nonx{x_1}\to\nonx{x_2}\to x_1$, donc les 4 littéraux sont dans une seule CFC,
-en particulier $x_1$ et $\nonx{x_1}$ : la formule n'est pas satisfiable.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=.32\textwidth]{figures/graphe_unsat.pdf}
-\caption{Graphe d'implication de la formule non satisfiable de la question 2}
-\end{figure}
+Si on remplace chaque CFC par un seul sommet, on obtient un graphe sans cycle (le graphe
+« condensé »). On peut donc ranger les composantes dans un ordre topologique.
 
 \subsection{Algorithme de Tarjan}
 
-Pour calculer les CFC, on utilise l'algorithme de Tarjan. C'est un parcours en profondeur
-où on garde :
+Pour calculer les CFC, on utilise l'algorithme de Tarjan~\cite{tarjan}. C'est un parcours en
+profondeur (fonction \texttt{parcours}) où on retient pour chaque sommet $v$ :
 \begin{itemize}
-  \item \texttt{num[v]} : l'ordre dans lequel on a découvert le sommet $v$ ;
+  \item \texttt{num\_map[v]} : le numéro d'ordre dans lequel $v$ a été découvert ;
   \item \texttt{num\_accessible[v]} : le plus petit numéro qu'on peut atteindre depuis $v$
-        en restant dans les sommets encore dans la pile ;
-  \item une pile \texttt{P} qui contient les sommets visités dont la CFC n'est pas encore
-        trouvée.
+        parmi les sommets encore dans la pile ;
 \end{itemize}
-Quand on termine le parcours d'un sommet $v$ et que \texttt{num\_accessible[v] == num[v]},
-ça veut dire que $v$ est la « racine » d'une CFC : on dépile tous les sommets jusqu'à $v$,
-et ils forment une composante. Chaque sommet et chaque arc est traité une seule fois, donc
-l'algorithme est en $O(|V|+|E|)$.
+et on garde une pile \texttt{P} des sommets visités dont la composante n'est pas encore
+connue.
 
-Une propriété utile pour la suite : Tarjan trouve les CFC dans l'ordre topologique
-\textbf{inverse}, c'est-à-dire que les premières composantes renvoyées sont celles d'où
-aucun arc ne sort vers une autre composante (les « puits »).
+Quand on a fini de visiter un sommet $v$ et que \texttt{num\_accessible[v] == num\_map[v]},
+c'est que $v$ est le premier sommet visité de sa composante. On dépile alors tous les
+sommets jusqu'à $v$ : ils forment une CFC.
 
-\subsection{Construction d'une affectation}
-\label{sec:affectation}
+Une propriété importante pour la suite : Tarjan trouve les composantes dans l'ordre
+topologique \textbf{inverse}. Si on numérote les composantes $0, 1, 2, \dots$ dans l'ordre où
+elles sont trouvées, et qu'on note $c(\ell)$ le numéro de la composante du littéral $\ell$,
+alors pour tout arc $u\to v$ :
+\[
+c(v) \le c(u)
+\]
+Autrement dit, une composante est toujours trouvée après toutes celles vers lesquelles elle
+a des arcs.
 
-Si la formule est satisfiable, on veut aussi donner une affectation qui marche. On parcourt
-les CFC dans l'ordre où Tarjan les renvoie, et pour chaque composante $C$ pas encore
-traitée :
+\subsection{Critère de satisfiabilité}
+
+Le résultat central du TP est le suivant~\cite{apt} :
+\begin{center}
+\fbox{$F$ est satisfiable $\iff$ pour tout $i$, $x_i$ et $\nonx{x_i}$ sont dans des CFC différentes}
+\end{center}
+
+\paragraph{Sens $\Rightarrow$.} Supposons que $x_i$ et $\nonx{x_i}$ soient dans la même CFC.
+Il y a alors un chemin de $x_i$ vers $\nonx{x_i}$ et un chemin de $\nonx{x_i}$ vers $x_i$, donc
+$x_i\Rightarrow\nonx{x_i}$ et $\nonx{x_i}\Rightarrow x_i$. Si $x_i$ est vrai, le premier chemin
+oblige $\nonx{x_i}$ à être vrai, c'est impossible. Si $x_i$ est faux, $\nonx{x_i}$ est vrai et le
+deuxième chemin oblige $x_i$ à être vrai, c'est encore impossible. Donc la formule n'est
+pas satisfiable.
+
+\paragraph{Sens $\Leftarrow$.} Si aucune variable n'est dans la même CFC que sa négation, on
+construit une affectation qui marche dans la partie suivante.
+
+\paragraph{Exemple.} Pour la formule $F_2$ de l'exercice 2, le graphe contient le cycle
+$x_1\to x_2\to\nonx{x_1}\to\nonx{x_2}\to x_1$ (figure~\ref{fig:unsat}). Les 4 littéraux sont
+donc dans une seule CFC, en particulier $x_1$ et $\nonx{x_1}$ : la formule n'est pas
+satisfiable, ce qui est bien ce qu'on avait vu avec la table de vérité.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.28\textwidth]{figures/graphe_unsat.pdf}
+\caption{Graphe d'implication de $F_2$ : une seule CFC}
+\label{fig:unsat}
+\end{figure}
+
+\subsection{Construction de l'affectation et preuve}
+\label{sec:preuve}
+
+Dans \texttt{verifier\_2sat}, on parcourt les composantes dans l'ordre où Tarjan les
+renvoie. Pour chaque composante $C$ qui n'a pas encore de valeur, on met $C$ à Vrai et sa
+composante opposée $\nonx{C}$ à Faux. Ça revient à la règle :
+\[
+\boxed{\ell \text{ est vrai} \iff c(\ell) < c(\nonx{\ell})}
+\]
+c'est-à-dire qu'on met à Vrai, dans chaque paire, le littéral dont la composante a été
+trouvée en premier.
+
+\paragraph{Lemme.} Pour tout arc $u\to v$ du graphe, si $u$ est vrai alors $v$ est vrai.
+
+\paragraph{Preuve.} On raisonne par l'absurde : supposons qu'il y a un arc $u\to v$ avec $u$
+vrai et $v$ faux. D'après la règle, $u$ vrai donne $c(u) < c(\nonx{u})$ et $v$ faux donne
+$c(\nonx{v}) < c(v)$. Ensuite :
 \begin{itemize}
-  \item on met tous les littéraux de $C$ à Vrai ;
-  \item on met tous les littéraux de la composante opposée $\nonx{C}$ à Faux.
+  \item l'arc $u\to v$ donne $c(v)\le c(u)$ (propriété de Tarjan) ;
+  \item par symétrie du graphe il y a aussi l'arc $\nonx{v}\to\nonx{u}$, qui donne
+        $c(\nonx{u})\le c(\nonx{v})$.
 \end{itemize}
-Comme on commence par les puits, quand on met un littéral à Vrai, tout ce qu'il implique
-est déjà dans une composante traitée avant, qui a été mise à Vrai. On ne peut donc jamais
-avoir un arc Vrai $\to$ Faux, ce qui voudrait dire qu'une clause est fausse.
+En mettant tout bout à bout :
+\[
+c(v) \le c(u) < c(\nonx{u}) \le c(\nonx{v}) < c(v)
+\]
+donc $c(v) < c(v)$, ce qui est impossible. Le lemme est donc vrai.
 
-\paragraph{Exemple.} Pour la formule de la figure 1, Tarjan renvoie les CFC dans cet ordre :
+\paragraph{Conséquence.} L'affectation rend toutes les clauses vraies. En effet, si une
+clause $(a\lor b)$ était fausse, $a$ et $b$ seraient faux, donc $\nonx{a}$ serait vrai. Mais
+il y a l'arc $\nonx{a}\to b$, donc d'après le lemme $b$ devrait être vrai : contradiction.
+
+\subsection{Exemple fait à la main}
+
+Pour la formule de la figure~\ref{fig:graphe}, Tarjan renvoie les composantes dans cet ordre :
 \[
 \{x_1\},\ \{\nonx{x_4},x_2\},\ \{\nonx{x_3}\},\ \{\nonx{x_2},x_4\},\ \{\nonx{x_1}\},\ \{x_3\}
 \]
-On met d'abord $x_1$ à Vrai (donc $\nonx{x_1}$ à Faux), puis $x_2$ et $\nonx{x_4}$ à Vrai
-(donc $\nonx{x_2}$ et $x_4$ à Faux), puis $\nonx{x_3}$ à Vrai. On obtient :
+Aucune variable n'est avec sa négation, donc la formule est satisfiable. On met d'abord
+$x_1$ à Vrai (donc $\nonx{x_1}$ à Faux), puis $\{\nonx{x_4},x_2\}$ à Vrai (donc
+$\{\nonx{x_2},x_4\}$ à Faux), puis $\nonx{x_3}$ à Vrai. On obtient :
 \[
 x_1 = \text{Vrai},\quad x_2 = \text{Vrai},\quad x_3 = \text{Faux},\quad x_4 = \text{Faux}
 \]
-On vérifie à la main : $(V\lor V)\land(V\lor V)\land(F\lor V)\land(V\lor F)\land(F\lor V)$,
-toutes les clauses sont vraies.
+On vérifie : $(V\lor V)\land(V\lor V)\land(F\lor V)\land(V\lor F)\land(F\lor V)$, toutes les
+clauses sont vraies.
+
+\subsection{Algorithme complet}
+
+La fonction \texttt{valid\_formula(formula, variable\_list)} enchaîne toutes les étapes :
+\begin{enumerate}
+  \item construire le graphe d'implication avec \texttt{formula\_to\_graph} ;
+  \item calculer les CFC avec \texttt{tarjan} ;
+  \item pour chaque composante, regarder si la composante opposée est la même : si oui,
+        renvoyer \texttt{(False, None)} ;
+  \item sinon, donner les valeurs avec la règle ci-dessus et renvoyer
+        \texttt{(True, affectation)}.
+\end{enumerate}
+L'affectation renvoyée contient aussi la valeur des littéraux négatifs, par exemple
+\texttt{'!x1': False}, ce qui ne pose pas de problème pour \texttt{evaluation\_function}.
 
 %=====================================================================
-\section{Implémentation}
+\section{Problèmes rencontrés et corrections}
 
-\subsection{Les fonctions}
-
-Le code est dans le notebook \texttt{TpNote\_corrige.ipynb} (et le même code dans
-\texttt{twosat.py}). Il contient les fonctions suivantes :
-
-\begin{itemize}
-  \item \texttt{string\_to\_formula(string)} : découpe la chaîne sur \texttt{" and "} puis
-        sur \texttt{" or "} et renvoie la liste des clauses sous forme de couples, par
-        exemple \texttt{[('x1', '!x2'), ('!x3', 'x4')]}.
-  \item \texttt{evaluation\_function(formula, variable\_values)} : calcule la valeur de la
-        formule pour une affectation donnée. Elle renvoie \texttt{False} dès qu'une clause
-        est fausse.
-  \item \texttt{formula\_to\_graph(formula, variable\_list)} : construit le graphe
-        d'implication avec \texttt{networkx.DiGraph}.
-  \item \texttt{parcours} et \texttt{tarjan} : l'algorithme de Tarjan décrit plus haut.
-  \item \texttt{verifier\_2sat(G, complement)} : vérifie le critère et construit
-        l'affectation. Le dictionnaire \texttt{complement} donne l'opposé de chaque
-        littéral (\texttt{x1} $\leftrightarrow$ \texttt{!x1}).
-  \item \texttt{valid\_formula(formula, variable\_list)} : regroupe tout.\\ Elle renvoie
-        \texttt{(True, affectation)} si la formule est satisfiable, et
-        \texttt{(False, None)} sinon.
-\end{itemize}
-
-Voici par exemple la construction du graphe :
-\begin{lstlisting}
-for (left, right) in clauses:
-    if ("!") in left:
-        not_left = left.strip("!")
-    else:
-        not_left = "!" + left
-    ...
-    G.add_edge(not_left, right)
-    G.add_edge(not_right, left)
-\end{lstlisting}
-
-\subsection{Résultat sur l'exemple}
-
-En lançant le notebook sur la formule de la figure 1, on obtient :
-\begin{lstlisting}[language={}]
-Formula: (x1 or x2) and (x2 or !x3) and (!x2 or !x4) and (x2 or x4) and (x4 or x1)
-Clauses: [('x1', 'x2'), ('x2', '!x3'), ('!x2', '!x4'), ('x2', 'x4'), ('x4', 'x1')]
-Is the formula valid? True
-Variable assignment: {'x1': True, '!x1': False, 'x2': True, '!x2': False,
-                      'x3': False, '!x3': True, 'x4': False, '!x4': True}
-Formula evaluation with assignment: True
-\end{lstlisting}
-C'est la même affectation que celle trouvée à la main dans la partie précédente.
-
-\subsection{Problèmes rencontrés et corrections}
-
-Notre première version du code ne marchait pas directement. En le faisant tourner, on a
-dû corriger plusieurs choses :
+Notre première version du notebook ne marchait pas directement. En le faisant tourner, on
+a dû corriger plusieurs choses :
 \begin{itemize}
   \item On avait utilisé \texttt{G.vertices()}, \texttt{G.neighbor\_out\_iterator(v)} et
         \texttt{G.show()}, qui sont des fonctions de SageMath et pas de networkx. Le code
         plantait avec une \texttt{AttributeError}. On les a remplacées par
         \texttt{G.add\_node}, \texttt{G.successors} et \texttt{nx.draw\_networkx}.
   \item La fonction \texttt{valid\_formula} n'était pas écrite, on l'a complétée.
-  \item Dans le programme principal, si la formule n'est pas satisfiable, l'affectation
+  \item Dans le programme principal, quand la formule n'est pas satisfiable, l'affectation
         vaut \texttt{None} et l'appel à \texttt{evaluation\_function} plantait. On ne fait
         maintenant l'évaluation que si la formule est satisfiable.
   \item La première cellule du notebook (les réponses aux questions) était une cellule de
         code, ce qui donnait une erreur de syntaxe. On l'a mise en cellule de texte.
   \item Comme \texttt{parcours} est récursive, Python s'arrête à 1000 appels imbriqués. On
         a augmenté la limite à 10\,000 avec \texttt{sys.setrecursionlimit}.
+  \item L'exemple de l'exercice 2 était faux (voir plus haut).
 \end{itemize}
 
 %=====================================================================
-\section{Tests}
+\section{Tests et résultats}
 
-\subsection{Tests réalisés}
+\subsection{Les tests}
 
-On a écrit 7 tests avec \texttt{pytest} dans le fichier \texttt{test\_twosat.py} :
+On a écrit 10 tests avec \texttt{pytest} dans le fichier \texttt{test\_twosat.py} :
 
 \begin{center}
-\begin{tabular}{|l|p{9cm}|}
+\begin{tabular}{|l|p{8.6cm}|}
 \hline
 \textbf{Test} & \textbf{Ce qu'on vérifie} \\
 \hline
 \texttt{test\_string\_to\_formula} & l'exemple de la docstring est bien découpé \\
 \texttt{test\_evaluation} & l'exemple de la docstring renvoie \texttt{False} \\
 \texttt{test\_graphe} & le graphe contient exactement les 4 arcs attendus \\
-\texttt{test\_question1} & on énumère toutes les clauses pour $n=3$ et on en trouve
-  $3\times 7 = 21$ \\
-\texttt{test\_satisfiable} & l'exemple du sujet est satisfiable et l'affectation
-  trouvée rend la formule vraie \\
-\texttt{test\_pas\_satisfiable} & la formule de la question 2 est bien détectée comme
-  non satisfiable \\
-\texttt{test\_comparaison\_force\_brute} & voir ci-dessous \\
+\texttt{test\_question1} & on trouve $21$ clauses pour $n=3$ \\
+\texttt{test\_exemple\_enonce} & l'exemple de l'énoncé : 10 sommets, satisfiable,
+  affectation correcte \\
+\texttt{test\_satisfiable} & l'exemple du notebook est satisfiable et l'affectation est
+  correcte \\
+\texttt{test\_pas\_satisfiable\_simple} & $F_1$ est détectée comme non satisfiable \\
+\texttt{test\_pas\_satisfiable} & $F_2$ est détectée comme non satisfiable \\
+\texttt{test\_tautologie} & $(x_1\lor\nonx{x_1})$ donne deux boucles et est satisfiable \\
+\texttt{test\_comparaison\_force\_brute} & 200 formules au hasard, comparées à la force
+  brute \\
 \hline
 \end{tabular}
 \end{center}
 
 Le dernier test est le plus important. On génère 200 formules au hasard sur 4 variables
-(entre 1 et 8 clauses), et pour chacune on compare la réponse de notre algorithme avec la
-\textbf{force brute}, c'est-à-dire qu'on essaie les $2^4 = 16$ affectations possibles avec
-\texttt{evaluation\_function}. Les deux doivent donner la même réponse, et quand la
-formule est satisfiable on vérifie aussi que l'affectation renvoyée la rend vraie.
+(entre 1 et 8 clauses, les tautologies et les littéraux répétés sont possibles). Pour
+chacune, on compare la réponse de notre algorithme avec la \textbf{force brute},
+c'est-à-dire qu'on essaie les $2^4 = 16$ affectations avec \texttt{evaluation\_function}.
+Les deux doivent être d'accord, et quand la formule est satisfiable on vérifie en plus que
+l'affectation trouvée rend la formule vraie.
 
-\begin{lstlisting}[language={}]
+\begin{lstlisting}[style=sortie]
 $ python3 -m pytest -q
-.......                                                    [100%]
-7 passed
+..........                                                 [100%]
+10 passed
 \end{lstlisting}
 
-Tous les tests passent. C'est d'ailleurs en testant qu'on a trouvé l'erreur de la
-question 2.
+\subsection{Sortie du notebook}
 
-\subsection{Complexité et temps d'exécution}
+La dernière cellule du notebook teste l'exemple de l'énoncé,
+$(x_1\lor\nonx{x_2})\land(x_3\lor x_4)\land(\nonx{x_2}\lor\nonx{x_3})\land(x_4\lor\nonx{x_5})\land(x_2\lor\nonx{x_5})$,
+puis les cas particuliers. On obtient :
 
-La construction du graphe se fait en $O(n+m)$, l'algorithme de Tarjan en
-$O(|V|+|E|) = O(n+m)$ et la construction de l'affectation en $O(n)$. L'algorithme est donc
-linéaire, alors que la force brute doit tester $2^n$ affectations, ce qui devient impossible
-très vite (pour $n=50$, il y a déjà plus de $10^{15}$ affectations).
+\begin{lstlisting}[style=sortie]
+Graphe : DiGraph with 10 nodes and 10 edges
+Affectation : {'x1': True, 'x2': False, 'x3': False, 'x4': True, 'x5': False}
+Formule vérifiée : True
+(x1 or x1) and (!x1 or !x1) : (False, None)
+Les 4 clauses sur x1, x2 : (False, None)
+(x1 or !x1) : True
+\end{lstlisting}
 
-On a mesuré le temps de \texttt{valid\_formula} sur des formules au hasard avec $m = 2n$
-clauses :
+\subsection{Interprétation}
+
+\begin{itemize}
+  \item Le graphe a 10 sommets, ce qui correspond bien aux $2n$ littéraux pour $n = 5$, et
+        10 arcs, soit 2 par clause.
+  \item L'algorithme trouve $x_1 = V$, $x_2 = F$, $x_3 = F$, $x_4 = V$, $x_5 = F$, et
+        \texttt{evaluation\_function} confirme que cette affectation rend la formule vraie.
+  \item Les deux formules $F_1$ et $F_2$ de l'exercice 2 sont bien rejetées.
+  \item La tautologie est acceptée.
+\end{itemize}
+Une formule peut avoir plusieurs affectations qui marchent : par exemple ici on pourrait
+aussi prendre $x_3 = V$ et $x_4 = F$. L'algorithme en donne une seule, qui dépend de l'ordre
+dans lequel on parcourt les sommets. Ce qui compte, c'est qu'elle soit correcte.
+
+Ces tests ne prouvent pas que le programme marche dans tous les cas (c'est le rôle de la
+preuve de la partie~\ref{sec:preuve}), mais ils montrent qu'il n'y a pas d'erreur sur
+tous les cas qu'on a essayés.
+
+%=====================================================================
+\section{Complexité}
+
+On note $n$ le nombre de variables et $m$ le nombre de clauses. Le graphe a $|V| = 2n$
+sommets et $|A| \le 2m$ arcs.
+\begin{itemize}
+  \item La construction du graphe se fait en $O(n + m)$.
+  \item L'algorithme de Tarjan visite chaque sommet et chaque arc une seule fois :
+        $O(|V| + |A|) = O(n + m)$.
+  \item Le calcul de l'affectation se fait en $O(n)$.
+\end{itemize}
+L'algorithme est donc linéaire : $\boxed{O(n+m)}$. La force brute, elle, doit tester
+jusqu'à $2^n$ affectations, ce qui devient vite impossible (pour $n = 50$ il y en a déjà plus
+de $10^{15}$).
+
+On a mesuré le temps de \texttt{valid\_formula} sur des formules au hasard avec $m = 2n$ :
 
 \begin{center}
 \begin{tabular}{|c|c|c|c|c|}
@@ -360,26 +481,35 @@ temps (s) & 0.001 & 0.009 & 0.061 & 0.186 \\
 \end{tabular}
 \end{center}
 
-Le temps augmente à peu près proportionnellement à $n$, ce qui correspond à la complexité
-linéaire.
+Le temps augmente à peu près proportionnellement à $n$, ce qui est cohérent avec la
+complexité linéaire.
 
 \paragraph{Limite.} Pour $n = 20\,000$, le programme s'arrête avec une
 \texttt{RecursionError} : même avec la limite à 10\,000, le parcours récursif devient trop
-profond. Pour régler ça il faudrait écrire une version itérative de Tarjan (avec une pile
-explicite), mais pour les tailles de formules du TP ce n'est pas nécessaire.
+profond. Pour corriger ça, il faudrait écrire une version itérative de \texttt{parcours}
+avec une pile explicite. Pour les formules du TP ce n'est pas nécessaire.
 
 %=====================================================================
 \section{Conclusion}
 
-Dans ce TP, on a vu que le problème 2-SAT peut se ramener à un problème de graphe : on
-construit le graphe d'implication, on calcule ses composantes fortement connexes avec
-Tarjan, et la formule est satisfiable si et seulement si aucune variable n'est dans la même
-composante que sa négation. En plus, l'ordre des composantes donné par Tarjan permet de
-construire directement une affectation.
+Ce TP nous a montré qu'on peut résoudre 2-SAT en le transformant en un problème de graphe :
+chaque clause donne deux implications, on construit le graphe d'implication et on calcule
+ses composantes fortement connexes avec Tarjan. La formule est satisfiable si et seulement
+si aucune variable n'est dans la même composante que sa négation, et l'ordre dans lequel
+Tarjan trouve les composantes permet de construire directement une affectation. On a
+démontré par l'absurde que cette affectation rend toujours la formule vraie.
 
-Notre programme donne les mêmes résultats que la force brute sur les formules testées, et
-il est beaucoup plus rapide puisqu'il est linéaire. Les tests nous ont aussi permis de
-corriger plusieurs erreurs, dont notre exemple de la question 2. La principale amélioration
-possible serait de rendre \texttt{parcours} itératif pour traiter de très grosses formules.
+Notre programme donne les mêmes réponses que la force brute sur toutes les formules testées
+et il est linéaire. Les tests nous ont aussi permis de trouver plusieurs erreurs, dont
+notre mauvais exemple de l'exercice 2. L'amélioration principale serait de rendre le
+parcours itératif pour traiter de très grandes formules.
+
+\begin{thebibliography}{9}
+\bibitem{apt} B. Aspvall, M. F. Plass et R. E. Tarjan, \emph{A linear-time algorithm for
+testing the truth of certain quantified Boolean formulas}, Information Processing Letters,
+vol.~8, n\textsuperscript{o}~3, 1979, p.~121--123.
+\bibitem{tarjan} R. E. Tarjan, \emph{Depth-first search and linear graph algorithms}, SIAM
+Journal on Computing, vol.~1, n\textsuperscript{o}~2, 1972, p.~146--160.
+\end{thebibliography}
 
 \end{document}
